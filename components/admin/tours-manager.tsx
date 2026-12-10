@@ -88,9 +88,9 @@ export function ToursManager({
           return (
             <article
               key={tour.id}
-              className="group flex gap-4 overflow-hidden rounded-sm border border-lapis/15 bg-cream p-3 transition-colors hover:border-gold/60"
+              className="group flex min-w-0 flex-col gap-3 rounded-xl border border-lapis/15 bg-cream p-3 transition-colors hover:border-gold/60 sm:flex-row sm:gap-4"
             >
-              <div className="relative h-28 w-24 shrink-0 overflow-hidden rounded-sm bg-sand sm:h-32 sm:w-28">
+              <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden rounded-xl bg-sand sm:aspect-auto sm:h-32 sm:w-28">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={tour.heroImage}
@@ -115,18 +115,18 @@ export function ToursManager({
                   </span>
                 </div>
 
-                <h3 className="mt-1.5 truncate font-display text-[16px] leading-tight font-semibold text-lapis">
+                <h3 className="mt-1.5 font-display text-base leading-tight font-semibold wrap-anywhere text-lapis">
                   {tour.title}
                 </h3>
 
                 <p className="mt-1 text-[12px] font-semibold text-terracotta">
                   {new Intl.NumberFormat("en-US").format(tour.priceEgp)} EGP · $
-                  {new Intl.NumberFormat("en-US").format(tour.priceUsd)}
+                  {new Intl.NumberFormat("en-US").format(tour.priceUsd)} USD
                 </p>
 
                 <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10.5px] text-lapis/50">
                   <span className="flex items-center gap-1">
-                    <CalendarDays size={10} /> {tour.departures.length} dates
+                    <CalendarDays size={10} /> {tour.departures.length} {tour.departures.length === 1 ? "departure" : "departures"}
                   </span>
                   <span>·</span>
                   <span>{tour.activeBookings} active bookings</span>
@@ -142,14 +142,14 @@ export function ToursManager({
                   <button
                     type="button"
                     onClick={() => openEdit(tour)}
-                    className="flex items-center gap-1.5 rounded-sm border border-lapis/25 px-3 py-1.5 text-[9px] font-bold tracking-[0.14em] text-lapis uppercase transition-colors hover:border-lapis hover:bg-lapis hover:text-cream"
+                    className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-sm border border-lapis/25 px-3 text-xs font-bold text-lapis transition-colors hover:border-lapis hover:bg-lapis hover:text-cream sm:flex-none"
                   >
                     <Edit3 size={11} /> Edit
                   </button>
                   <button
                     type="button"
                     onClick={() => setDeleting(tour)}
-                    className="flex items-center gap-1.5 rounded-sm border border-terracotta/40 px-3 py-1.5 text-[9px] font-bold tracking-[0.14em] text-terracotta uppercase transition-colors hover:bg-terracotta hover:text-cream"
+                    className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-sm border border-terracotta/40 px-3 text-xs font-bold text-terracotta transition-colors hover:bg-terracotta hover:text-cream sm:flex-none"
                   >
                     <Trash2 size={11} /> Delete
                   </button>

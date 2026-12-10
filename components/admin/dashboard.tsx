@@ -135,17 +135,18 @@ export function AdminDashboard() {
   const tabs: { id: Tab; label: string; icon: typeof Ticket; badge?: number }[] = [
     { id: "bookings", label: "Bookings", icon: Ticket, badge: kpis.pending },
     { id: "inquiries", label: "Custom inquiries", icon: Sparkles, badge: kpis.newInquiries },
-    { id: "tours", label: "Tours & departures", icon: Compass },
+    { id: "tours", label: "Tours", icon: Compass },
     { id: "seats", label: "Seat manager", icon: Ship },
   ];
 
   return (
     <div className="min-h-screen bg-cream pb-24">
-      <header className="fixed inset-x-0 top-0 z-40 border-b border-gold/30 glass">
-        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
-          <div className="flex items-center gap-3">
-            <LogoMark size="md" emblem />
-            <div>
+      <header className="fixed inset-x-0 top-0 z-40 border-b border-gold/30 bg-cream">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:h-20 sm:gap-4 sm:px-8">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <LogoMark size="sm" emblem />
+            <span className="font-display text-xs leading-tight font-semibold text-lapis sm:hidden">Travel with Horus</span>
+            <div className="hidden sm:block">
               <Wordmark />
               <span className="mt-1 hidden text-[9px] font-bold tracking-[0.3em] text-terracotta uppercase sm:block">
                 Manager console
@@ -153,7 +154,7 @@ export function AdminDashboard() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <Link
               href="/"
               className="hidden rounded-full border border-lapis/20 px-4 py-2 text-[10px] font-bold tracking-[0.16em] text-lapis/65 uppercase transition-colors hover:border-gold hover:text-lapis sm:inline-flex"
@@ -164,7 +165,7 @@ export function AdminDashboard() {
               type="button"
               onClick={() => void load(true)}
               aria-label="Refresh data"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-lapis/20 text-lapis/65 transition-colors hover:border-gold hover:text-lapis"
+              className="flex size-11 items-center justify-center rounded-full border border-lapis/20 text-lapis/65 transition-colors hover:border-gold hover:text-lapis"
             >
               {refreshing ? (
                 <Loader2 size={14} className="animate-spin" />
@@ -175,15 +176,15 @@ export function AdminDashboard() {
             <button
               type="button"
               onClick={() => void logout()}
-              className="flex items-center gap-1.5 rounded-full bg-lapis px-4 py-2 text-[10px] font-bold tracking-[0.16em] text-cream uppercase transition-colors hover:bg-terracotta"
+              className="flex min-h-11 items-center gap-1.5 rounded-full bg-lapis px-3 text-xs font-bold text-cream transition-colors hover:bg-terracotta sm:px-4"
             >
-              <LogOut size={13} /> Logout
+              <LogOut size={13} /> Log out
             </button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-5 pt-28 sm:px-8">
+      <main className="mx-auto max-w-7xl px-4 pt-22 sm:px-8 sm:pt-28">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <span className="inline-flex items-center gap-2 text-[9.5px] font-bold tracking-[0.32em] text-terracotta uppercase">
@@ -312,7 +313,7 @@ export function AdminDashboard() {
             </div>
 
             {/* Tabs */}
-            <div className="mt-8 flex flex-wrap items-center gap-2 border-b border-lapis/15 pb-px">
+            <nav aria-label="Admin sections" className="no-scrollbar mt-8 flex items-center gap-2 overflow-x-auto p-1">
               {tabs.map((item) => {
                 const Icon = item.icon;
                 const active = tab === item.id;
@@ -322,10 +323,10 @@ export function AdminDashboard() {
                     type="button"
                     onClick={() => setTab(item.id)}
                     aria-pressed={active}
-                    className={`relative flex items-center gap-2 rounded-t-sm px-4 py-3 text-[10.5px] font-bold tracking-[0.16em] uppercase transition-colors ${
+                    className={`flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3 text-xs font-bold transition-colors ${
                       active
-                        ? "text-terracotta"
-                        : "text-lapis/50 hover:text-lapis"
+                        ? "border-lapis bg-lapis text-cream"
+                        : "border-gold/40 bg-sand/30 text-lapis hover:bg-sand"
                     }`}
                   >
                     <Icon size={14} />
@@ -335,16 +336,10 @@ export function AdminDashboard() {
                         {item.badge}
                       </span>
                     )}
-                    {active && (
-                      <motion.span
-                        layoutId="admin-tab"
-                        className="absolute inset-x-2 -bottom-px h-0.5 bg-terracotta"
-                      />
-                    )}
                   </button>
                 );
               })}
-            </div>
+            </nav>
 
             <div className="mt-6">
               <AnimatePresence mode="wait" initial={false}>

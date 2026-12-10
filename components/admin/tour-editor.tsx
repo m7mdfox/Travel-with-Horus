@@ -22,7 +22,7 @@ import {
   departureStatusMeta,
   type AdminTour,
 } from "@/components/admin/types";
-import { INLINE_TOUR_PHOTO_MAX, INLINE_TOUR_PHOTO_PREFIX } from "@/lib/inline-tour-photo";
+import { INLINE_TOUR_PHOTO_PREFIX } from "@/lib/inline-tour-photo";
 
 type DepartureDraft = { id?: string; date: string; seats: number };
 type AddOnDraft = {
@@ -160,13 +160,14 @@ function seatLabel(seats: number) {
   return seats === 0 ? "soldout" : seats <= 4 ? "limited" : "available";
 }
 
-const UPLOAD_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const UPLOAD_TARGET_BYTES = 300_000;
 
 async function preparePhoto(source: string) {
   const image = new Image();
   image.src = source;
-  await image.decode();
+  await image.decode().catch(() => {
+    throw new Error("This device could not open the photo. Try exporting it as JPEG and uploading it again.");
+  });
 
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("2d");
@@ -194,13 +195,12 @@ async function preparePhoto(source: string) {
     return {
       photo,
       inlineUrl() {
-        for (let inlineSide = maxSide; inlineSide >= 200; inlineSide = Math.floor(inlineSide * 0.8)) {
+        for (let inlineSide = maxSide; inlineSide >= 160; inlineSide = Math.floor(inlineSide * 0.8)) {
           if (inlineSide !== maxSide) resize(inlineSide);
-          const url = canvas.toDataURL("image/webp", 0.80);
-          if (!url.startsWith(INLINE_TOUR_PHOTO_PREFIX)) {
-            throw new Error("This browser cannot save inline WebP photos. Try a newer browser or paste a photo URL.");
+          for (const quality of [0.82, 0.72, 0.62]) {
+            const url = canvas.toDataURL("image/jpeg", quality);
+            if (url.startsWith("data:image/jpeg;base64,") && url.length < UPLOAD_TARGET_BYTES) return url;
           }
-          if (url.length <= INLINE_TOUR_PHOTO_MAX) return url;
         }
         throw new Error("The photo is too large to save inline. Try a smaller photo.");
       },
@@ -250,8 +250,8 @@ function ImageUpload({
     if (disabled || uploadRef.current) return;
     setError(null);
     const type = (file.type || "").toLowerCase();
-    if (!UPLOAD_TYPES.includes(type)) {
-      setError("Use a JPG, PNG or WEBP photo. This file is a different type.");
+    if (type && !type.startsWith("image/") && !/\.(heic|heif)$/i.test(file.name)) {
+      setError("Choose an image file.");
       return;
     }
     clearPreview();
@@ -336,7 +336,7 @@ function ImageUpload({
         <input
           ref={inputRef}
           type="file"
-          accept="image/jpeg,image/png,image/webp"
+          accept="image/*"
           className="hidden"
           onChange={(event) => {
             const file = event.target.files?.[0];
@@ -366,7 +366,7 @@ function ImageUpload({
               {preparing ? "Compressing photo…" : progress !== null ? `Uploading ${progress}%` : label}
             </button>
             <p className="mt-1 text-[10px] text-lapis/40">
-              Drag a JPG, PNG or WebP photo here, or choose one from your device.
+              Drag a photo here or choose one from your device.
             </p>
             {hasInline && (
               <p role="status" className="mt-1.5 inline-block rounded-full border border-gold/40 bg-sand/60 px-2 py-0.5 text-[10px] text-lapis">
@@ -495,7 +495,7 @@ export function TourEditor({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[65] flex bg-lapis/55 backdrop-blur-sm"
+          className="fixed inset-x-0 top-0 z-[65] flex h-dvh bg-lapis/55"
           role="dialog"
           aria-modal="true"
           aria-label={editing ? "Edit tour" : "Create tour"}
@@ -515,20 +515,20 @@ export function TourEditor({
             transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
             className="ml-auto flex h-full w-full max-w-3xl flex-col bg-cream shadow-2xl"
           >
-            <header className="flex items-center justify-between gap-3 border-b border-gold/40 bg-sand/50 px-5 py-4 sm:px-7">
-              <div>
+            <header className="flex shrink-0 items-center justify-between gap-2 border-b border-gold/40 bg-sand/50 px-4 py-2 sm:gap-3 sm:px-7 sm:py-4">
+              <div className="min-w-0">
                 <span className="text-[9px] font-bold tracking-[0.28em] text-terracotta uppercase">
                   {editing ? "Edit journey" : "New journey"}
                 </span>
-                <h2 className="mt-0.5 font-display text-[20px] leading-tight font-semibold text-lapis">
+                <h2 className="mt-0.5 truncate font-display text-base leading-tight font-semibold text-lapis sm:text-xl">
                   {draft.title || "Untitled journey"}
                 </h2>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-sm border border-lapis/20 px-3 py-2 text-[9.5px] font-bold tracking-[0.14em] text-lapis/60 uppercase hover:border-lapis"
+                  className="min-h-11 rounded-sm border border-lapis/20 px-3 text-xs font-bold text-lapis hover:border-lapis"
                 >
                   Close
                 </button>
@@ -536,7 +536,7 @@ export function TourEditor({
                   type="button"
                   onClick={() => void save()}
                   disabled={busy || uploadPending}
-                  className="flex items-center gap-1.5 rounded-sm bg-terracotta px-4 py-2 text-[9.5px] font-bold tracking-[0.14em] text-cream uppercase transition-colors hover:bg-lapis disabled:opacity-60"
+                  className="hidden min-h-11 items-center gap-1.5 rounded-sm bg-terracotta px-4 text-xs font-bold text-cream transition-colors hover:bg-lapis disabled:opacity-60 sm:flex"
                 >
                   {busy ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
                   {editing ? "Save changes" : "Create tour"}
@@ -544,7 +544,7 @@ export function TourEditor({
               </div>
             </header>
 
-            <div className="flex-1 overflow-y-auto pb-10">
+            <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain pb-4">
               {error && (
                 <p className="mx-5 mt-4 rounded-sm border border-terracotta/40 bg-terracotta/10 px-3 py-2 text-[11.5px] text-terracotta sm:mx-7">
                   {error}
@@ -612,7 +612,7 @@ export function TourEditor({
                   />
                 </Field>
 
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+                <div className="grid gap-3 sm:grid-cols-5">
                   <Field label="Days">
                     <input
                       type="number"
@@ -669,12 +669,12 @@ export function TourEditor({
                 title="Images"
                 caption="Upload a photo from your device, pick a house photo, or paste any image URL."
               >
-                <div className="flex items-start gap-3">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
                   <div className="h-20 w-24 shrink-0 overflow-hidden rounded-sm border border-gold/40 bg-sand">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={draft.heroImage} alt="" className="h-full w-full object-cover" />
                   </div>
-                  <div className="flex-1">
+                  <div className="w-full min-w-0 flex-1">
                     <Field label="Hero image URL">
                       <input
                         value={draft.heroImage}
@@ -689,7 +689,7 @@ export function TourEditor({
                   label="Upload hero photo"
                   onUploaded={(url) => set("heroImage", url)}
                   onBusyChange={setHeroUploading}
-                  hasInline={draft.heroImage.startsWith(INLINE_TOUR_PHOTO_PREFIX)}
+                  hasInline={INLINE_TOUR_PHOTO_PREFIX.test(draft.heroImage)}
                   disabled={busy}
                 />
 
@@ -759,7 +759,7 @@ export function TourEditor({
                     label="Upload gallery photo"
                     onUploaded={(url) => setDraft((current) => ({ ...current, gallery: [...current.gallery, url] }))}
                     onBusyChange={setGalleryUploading}
-                    hasInline={draft.gallery.some((url) => url.startsWith(INLINE_TOUR_PHOTO_PREFIX))}
+                    hasInline={draft.gallery.some((url) => INLINE_TOUR_PHOTO_PREFIX.test(url))}
                     disabled={busy || draft.gallery.length >= 12}
                   />
 
@@ -909,7 +909,7 @@ export function TourEditor({
                   return (
                     <div
                       key={departure.id ?? index}
-                      className="grid grid-cols-[1fr_5rem_auto_auto] items-center gap-2 rounded-sm border border-lapis/15 bg-sand/25 p-2"
+                      className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-sm border border-lapis/15 bg-sand/25 p-2 sm:grid-cols-[minmax(0,1fr)_5rem_auto_auto]"
                     >
                       <input
                         type="date"
@@ -920,7 +920,7 @@ export function TourEditor({
                           next[index] = { ...next[index], date: event.target.value };
                           set("departures", next);
                         }}
-                        className={inputClass}
+                        className={`${inputClass} col-span-2 min-w-0 sm:col-span-1`}
                       />
                       <input
                         type="number"
@@ -933,7 +933,7 @@ export function TourEditor({
                           next[index] = { ...next[index], seats: Number(event.target.value) };
                           set("departures", next);
                         }}
-                        className={inputClass}
+                        className={`${inputClass} col-span-2 min-w-0 sm:col-span-1`}
                       />
                       <span
                         className={`rounded-full px-2 py-0.5 text-[8px] font-bold tracking-[0.08em] uppercase ${
@@ -1013,7 +1013,7 @@ export function TourEditor({
                       placeholder="Short description"
                       className={`${inputClass} mb-2`}
                     />
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid gap-2 sm:grid-cols-2">
                       <input
                         type="number"
                         min={0}
@@ -1056,13 +1056,13 @@ export function TourEditor({
               </Section>
             </div>
 
-            <footer className="flex items-center justify-between gap-3 border-t border-gold/40 bg-sand/40 px-5 py-3 sm:px-7">
+            <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-gold/40 bg-sand/40 px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:gap-3 sm:px-7">
               <button
                 type="button"
                 onClick={() => {
                   if (window.confirm("Discard your changes?")) onClose();
                 }}
-                className="flex items-center gap-1.5 text-[9.5px] font-bold tracking-[0.16em] text-lapis/45 uppercase hover:text-terracotta"
+                className="flex min-h-11 items-center gap-1.5 px-2 text-xs font-bold text-lapis/70 hover:text-terracotta"
               >
                 <X size={12} /> Discard
               </button>
@@ -1072,7 +1072,7 @@ export function TourEditor({
                   void save().catch(() => onToast("Could not save the tour."));
                 }}
                 disabled={busy || uploadPending}
-                className="flex items-center gap-1.5 rounded-sm bg-lapis px-5 py-2.5 text-[9.5px] font-bold tracking-[0.16em] text-cream uppercase transition-colors hover:bg-terracotta disabled:opacity-60"
+                className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-sm bg-lapis px-4 text-xs font-bold text-cream transition-colors hover:bg-terracotta disabled:opacity-60 sm:flex-none"
               >
                 {busy ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
                 {editing ? "Save changes" : "Create tour"}

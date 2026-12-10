@@ -80,14 +80,19 @@ function tourPhoto(value: string) {
     throw new AdminError(400, "An inline photo is too large. Upload it again to compress it.");
   }
 
-  const base64 = value.slice(INLINE_TOUR_PHOTO_PREFIX.length);
-  if (!value.startsWith(INLINE_TOUR_PHOTO_PREFIX) ||
-      base64.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) {
-    throw new AdminError(400, "An inline photo must be a valid WebP image.");
+  const prefix = INLINE_TOUR_PHOTO_PREFIX.exec(value);
+  const base64 = prefix ? value.slice(prefix[0].length) : "";
+  if (!prefix || base64.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) {
+    throw new AdminError(400, "An inline photo must be a valid JPEG, WebP or PNG image.");
   }
   const header = Buffer.from(base64.slice(0, 16), "base64");
-  if (header.toString("ascii", 0, 4) !== "RIFF" || header.toString("ascii", 8, 12) !== "WEBP") {
-    throw new AdminError(400, "An inline photo must be a valid WebP image.");
+  const signatures = {
+    jpeg: header.subarray(0, 3).toString("hex") === "ffd8ff",
+    png: header.subarray(0, 8).toString("hex") === "89504e470d0a1a0a",
+    webp: header.toString("latin1", 0, 4) === "RIFF" && header.toString("latin1", 8, 12) === "WEBP",
+  };
+  if (!signatures[prefix[1].toLowerCase() as keyof typeof signatures]) {
+    throw new AdminError(400, "An inline photo must match its JPEG, WebP or PNG format.");
   }
   return value;
 }
