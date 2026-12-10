@@ -419,6 +419,50 @@ export function TourEditor({
   const [error, setError] = useState<string | null>(null);
   const uploadPending = heroUploading || galleryUploading;
 
+  function housePhotoGrid(forGallery: boolean) {
+    return (
+      <div className="flex flex-wrap gap-1.5">
+        {housePhotos.filter((image) => !failedPhotos.includes(image)).map((image) => {
+          const selected = forGallery ? draft.gallery.includes(image) : draft.heroImage === image;
+          return (
+            <button
+              key={image}
+              type="button"
+              aria-label={`House photo: ${decodeURIComponent(image.split("/").pop() ?? image)}`}
+              aria-pressed={selected}
+              disabled={busy || (forGallery && (galleryUploading || (!selected && draft.gallery.length >= 12)))}
+              onClick={() => {
+                if (!forGallery) {
+                  set("heroImage", image);
+                  return;
+                }
+                setDraft((current) => {
+                  const gallery = current.gallery.includes(image)
+                    ? current.gallery.filter((entry) => entry !== image)
+                    : current.gallery.length < 12 ? [...current.gallery, image] : current.gallery;
+                  return { ...current, gallery };
+                });
+              }}
+              className={`relative h-11 w-14 overflow-hidden rounded-sm border disabled:opacity-40 ${
+                selected ? "border-terracotta ring-2 ring-terracotta/30" : "border-lapis/15 hover:border-terracotta"
+              }`}
+              title={image}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={image} alt="" className="h-full w-full object-cover"
+                onError={() => setFailedPhotos((current) => current.includes(image) ? current : [...current, image])} />
+              {selected && (
+                <span className="absolute inset-0 grid place-items-center bg-lapis/55 text-cream">
+                  <Check size={16} aria-hidden="true" />
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
+
   const editing = !!tour;
 
   useEffect(() => {
@@ -700,41 +744,30 @@ export function TourEditor({
                   Or pick a house photo
                 </p>
 
-                <div className="flex flex-wrap gap-1.5">
-                  {housePhotos.filter((image) => !failedPhotos.includes(image)).map((image) => (
-                    <button
-                      key={image}
-                      type="button"
-                      onClick={() => set("heroImage", image)}
-                      className={`relative h-11 w-14 overflow-hidden rounded-sm border transition-all ${
-                        draft.heroImage === image
-                          ? "border-terracotta ring-2 ring-terracotta/30"
-                          : "border-lapis/15 opacity-75 hover:opacity-100"
-                      }`}
-                      title={image}
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={image} alt="" className="h-full w-full object-cover"
-                        onError={() => setFailedPhotos((current) => [...current, image])} />
-                      {draft.heroImage === image && (
-                        <span className="absolute inset-0 flex items-center justify-center bg-terracotta/35 text-cream">
-                          <Check size={13} />
-                        </span>
-                      )}
-                    </button>
-                  ))}
-                </div>
+                {housePhotoGrid(false)}
 
                 <div className="space-y-2">
                   <p className="text-[9px] font-bold tracking-[0.22em] text-lapis/50 uppercase">
                     Gallery
                   </p>
+                  <details className="rounded-sm border border-gold/35 bg-sand/25 px-3">
+                    <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-lapis">
+                      Add from house photos
+                    </summary>
+                    <div className="pb-3">
+                      {housePhotoGrid(true)}
+                      {draft.gallery.length >= 12 && (
+                        <p className="mt-2 text-xs text-lapis/70">Gallery limit reached (12 photos). Tap a selected photo to remove it.</p>
+                      )}
+                    </div>
+                  </details>
                   {draft.gallery.map((image, index) => (
                     <div key={index} className="flex items-center gap-2">
                       <span className="flex h-10 w-12 shrink-0 items-center justify-center overflow-hidden rounded-sm border border-gold/40 bg-sand">
-                        {image ? (
+                        {image && !failedPhotos.includes(image) ? (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={image} alt="" className="h-full w-full object-cover" />
+                          <img src={image} alt="" className="h-full w-full object-cover"
+                            onError={() => setFailedPhotos((current) => current.includes(image) ? current : [...current, image])} />
                         ) : (
                           <ImageIcon size={13} className="text-gold" />
                         )}
