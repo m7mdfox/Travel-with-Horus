@@ -56,10 +56,17 @@
 
 .hero-vignette {
   background:
-    linear-gradient(180deg, rgb(13 32 53 / 70%), transparent 24%),
-    linear-gradient(90deg, rgb(13 32 53 / 86%), rgb(13 32 53 / 58%) 47%, transparent 90%),
-    linear-gradient(0deg, var(--color-lapis), transparent 38%),
-    radial-gradient(ellipse at 75% 30%, rgb(212 160 62 / 34%), transparent 55%);
+    linear-gradient(to top, var(--color-cream) 0%, rgb(253 249 240 / 96%) 6%, transparent 21%),
+    linear-gradient(to bottom, rgb(15 39 64 / 62%), transparent 24%),
+    linear-gradient(100deg, rgb(15 39 64 / 85%), rgb(30 77 123 / 40%) 55%, transparent 92%);
+}
+
+@media (max-width: 767px) {
+  .hero-vignette {
+    background:
+      linear-gradient(to top, var(--color-cream) 1%, rgb(253 249 240 / 96%) 8%, transparent 23%),
+      linear-gradient(180deg, rgb(15 39 64 / 32%), rgb(15 39 64 / 70%) 45%, rgb(15 39 64 / 60%) 74%, transparent);
+  }
 }
 
 .category-frame::before,
@@ -101,32 +108,38 @@
   animation: hero-enter 650ms ease-out;
 }
 
-@keyframes hero-settle {
-  from { transform: scale(1.035); }
-  to { transform: scale(1); }
+@keyframes nile-breath {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
 }
 
 .hero-photo {
-  animation: hero-settle 1.5s ease-out;
+  animation: nile-breath 22s ease-in-out infinite alternate;
+  will-change: transform;
 }
 
-@keyframes sun-breathe {
-  from { opacity: 0.18; transform: scale(0.97); }
-  to { opacity: 0.32; transform: scale(1); }
+.hero-preview { opacity: 0; }
+@media (hover: hover) {
+  section:has(> nav a:is(:hover, :focus-visible)) > .hero-preview { opacity: 1; }
+  .hero-preview { transition: opacity 350ms ease-out; }
+  .hero-preview img { animation: destination-fade 350ms ease-out; }
+}
+@keyframes destination-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-.hero-sun {
-  opacity: 0.26;
-  animation: sun-breathe 3s ease-out alternate 2;
+.hero-pulse {
+  animation: live-pulse 2.8s ease-in-out infinite alternate;
 }
 
-@keyframes compass-dip {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(0, 5px, 0); }
+@keyframes live-pulse {
+  from { opacity: 0.65; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1.12); }
 }
 
-.hero-compass {
-  animation: compass-dip 2s ease-in-out 3;
+.stage-story {
+  animation: hero-enter 300ms ease-out;
 }
 
 @keyframes marquee-left {
@@ -188,15 +201,18 @@
 
   .hero-intro,
   .hero-photo,
-  .hero-sun,
-  .hero-compass {
+  .hero-pulse,
+  .hero-preview img,
+  .stage-story {
     animation: none !important;
+    will-change: auto;
   }
 
   [data-reveal] {
     opacity: 1 !important;
     transform: none !important;
   }
+  .hero-preview { transition: none; }
 }
 
 @media (prefers-reduced-motion: reduce), (hover: none) {

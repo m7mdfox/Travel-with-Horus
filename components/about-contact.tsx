@@ -74,7 +74,7 @@ export function AboutAswan() {
 export function ContactBand() {
   return (
     <section id="contact" className="relative scroll-mt-24 bg-terracotta text-cream">
-      <NubianBand color="#F5E6CC" background="#1E4D7B" />
+      <NubianBand color="#D4A03E" background="#FDF9F0" />
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[1.2fr_1fr] lg:items-center">
         <Reveal>
           <SectionLabel light>Start the conversation</SectionLabel>

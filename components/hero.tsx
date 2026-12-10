@@ -1,62 +1,52 @@
-import { ChevronDown } from "lucide-react";
-import { TourFinder } from "@/components/tour-finder";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { CATEGORY_META } from "@/lib/format";
 
-export function Hero() {
+export const destinations = ["aswan", "nubia", "luxor", "dahabiya"] as const;
+
+export function Hero({ active, onSelect }: { active: number; onSelect: (index: number) => void }) {
   return (
-    <section className="relative isolate bg-lapis text-cream">
-      <div className="relative isolate flex items-center overflow-hidden pt-28 pb-16 sm:min-h-[73svh] sm:pt-36 sm:pb-32">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/hero-nile.jpg"
-          alt="Feluccas sailing the Nile near Aswan at golden hour"
-          fetchPriority="high"
-          decoding="async"
-          className="hero-photo absolute inset-0 -z-20 size-full object-cover object-[62%_center]"
-        />
-        <div aria-hidden="true" className="hero-vignette pointer-events-none absolute inset-0 -z-10" />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-3 top-22 bottom-11 border border-gold/45 sm:inset-x-6 sm:top-26 sm:bottom-14" />
-
-        <div className="relative mx-auto w-full max-w-7xl px-7 sm:px-14">
-          <svg
-            viewBox="0 0 240 240"
-            fill="none"
-            stroke="currentColor"
-            aria-hidden="true"
-            className="hero-sun pointer-events-none absolute -top-7 left-10 -z-10 w-44 text-gold sm:-top-16 sm:left-40 sm:w-80"
-          >
-            <circle cx="120" cy="120" r="115" strokeDasharray="2 5" />
-            <circle cx="120" cy="120" r="101" />
-            <circle cx="120" cy="120" r="84" />
-            <path d="M120 19 221 120 120 221 19 120Z M49 49h142v142H49Z" />
-            <path d="M69 121q51-47 102 0-51 47-102 0Zm52 22-12 31m28-37q4 17 23 20" strokeWidth="2" />
-            <circle cx="120" cy="121" r="13" strokeWidth="2" />
-          </svg>
-          <div className="hero-intro max-w-2xl">
-            <p className="mb-3 flex items-center gap-2 text-[11px] font-semibold tracking-wider text-sand sm:mb-5 sm:text-xs">
-              <span aria-hidden="true" className="h-px w-7 bg-gold" />
-              Aswan · Nubia · Luxor · Dahabiya
-            </p>
-            <h1 className="font-display text-4xl leading-[1.04] font-semibold sm:text-6xl lg:text-7xl">
-              Sail the Nile
-              <span className="block text-sand">like a local</span>
-            </h1>
-            <p className="mt-3 max-w-lg text-sm leading-relaxed text-cream sm:mt-5 sm:text-base">
-              From airport and hotel pickups in Aswan and Luxor to private temple tours,
-              Nubian village stays, and slow days aboard traditional dahabiyas.
-            </p>
+    <section aria-labelledby="nile-headline" className="relative isolate flex min-h-[92svh] flex-col overflow-hidden bg-cream">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/images/hero-nile.jpg" alt="Feluccas sailing at golden hour near Aswan" decoding="async" fetchPriority="high"
+        className="hero-photo pointer-events-none absolute inset-0 -z-30 size-full object-cover object-[64%_center]" />
+      <div aria-hidden="true" className="hero-preview pointer-events-none absolute inset-0 -z-30">
+        <img key={active} src={CATEGORY_META[destinations[active]].image} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
+      </div>
+      <div aria-hidden="true" className="hero-vignette absolute inset-0 -z-20" />
+      <div className="mx-auto flex w-full max-w-7xl flex-1 items-center justify-center px-4 pt-24 pb-16 text-center text-cream md:justify-start md:px-12 md:pt-32 md:pb-24 md:text-left">
+        <div className="hero-intro w-full max-w-3xl">
+          <p className="mx-auto mb-5 inline-flex max-w-xs items-center gap-2 rounded-full border border-gold/45 bg-lapis/50 px-3 py-2 text-[10px] leading-relaxed font-semibold tracking-[0.12em] uppercase md:mb-7 md:max-w-none">
+            <span aria-hidden="true" className="hero-pulse size-2 shrink-0 rounded-full bg-gold" />
+            Aswan &amp; Luxor Ground Hosting • Private Local Journeys
+          </p>
+          <h1 id="nile-headline" className="font-display text-[clamp(2.25rem,5.6vw,5.4rem)] leading-[1.02] font-bold">
+            The Nile,<br />Guided by Those
+            <em className="mt-1 block font-body text-[0.78em] font-normal text-sand">Who Call It Home.</em>
+          </h1>
+          <p className="mx-auto mt-5 max-w-md text-[15px] leading-relaxed text-cream md:mx-0 md:text-lg">
+            From your Aswan or Luxor airport welcome to private temple dawns, Nubian island villages, and multi-day dahabiya sails.
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-2 md:justify-start md:gap-3">
+            <Link href="/tours" className="inline-flex min-h-[50px] items-center gap-1.5 rounded-full bg-terracotta px-3 text-[13px] font-bold text-cream hover:bg-lapis md:px-6">
+              Explore Journeys <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+            <Link href="/tailor-made" className="inline-flex min-h-[50px] items-center rounded-full border border-gold bg-lapis/40 px-3 text-[13px] font-bold text-cream hover:bg-lapis/70 md:px-6">
+              Design a Private Charter
+            </Link>
           </div>
         </div>
-
-        <a href="#destinations" aria-label="Scroll to destinations" className="absolute right-12 bottom-16 hidden size-11 place-items-center sm:grid">
-          <span className="hero-compass grid size-10 place-items-center rounded-full border border-gold/70 bg-lapis/80 text-sand">
-            <ChevronDown size={20} aria-hidden="true" />
-          </span>
-        </a>
       </div>
-
-      <div className="relative z-10 mx-auto -mt-9 max-w-7xl px-4 pb-4 sm:-mt-12 sm:px-8 sm:pb-5">
-        <TourFinder />
-      </div>
+      <nav aria-label="Preview a destination" className="no-scrollbar mx-auto flex w-full max-w-7xl gap-2 overflow-x-auto px-4 pb-2 md:gap-7 md:px-12">
+        {destinations.map((slug, index) => (
+          <a key={slug} href="#destinations" aria-current={active === index ? "true" : undefined}
+            onPointerEnter={(event) => { if (event.pointerType === "mouse") onSelect(index); }}
+            onFocus={() => onSelect(index)} onClick={() => onSelect(index)}
+            className={`flex min-h-12 shrink-0 flex-1 items-center justify-center gap-1.5 border-t font-display text-sm md:justify-start md:gap-3 md:text-2xl ${active === index ? "border-terracotta text-terracotta" : "border-gold/50 text-lapis"}`}>
+            <span className="font-body text-[10px] italic md:text-sm">0{index + 1}</span>{CATEGORY_META[slug].label}
+          </a>
+        ))}
+      </nav>
     </section>
   );
 }

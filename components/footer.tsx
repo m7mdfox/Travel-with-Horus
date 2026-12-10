@@ -6,7 +6,7 @@ import { Mail, MapPin, Phone } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="relative bg-lapis text-cream">
+    <footer className="relative bg-[linear-gradient(100deg,rgba(15,39,64,.95),rgba(30,77,123,.85)),url('/images/felucca.jpg')] bg-cover bg-center text-cream">
       <NubianBand color="#D4A03E" />
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
