@@ -31,7 +31,7 @@ import {
 
 type Tab = "bookings" | "inquiries" | "tours" | "seats";
 
-export function AdminDashboard() {
+export function AdminDashboard({ housePhotos }: { housePhotos: string[] }) {
   const [tours, setTours] = useState<AdminTour[]>([]);
   const [bookings, setBookings] = useState<AdminBooking[]>([]);
   const [inquiries, setInquiries] = useState<AdminInquiry[]>([]);
@@ -372,6 +372,7 @@ export function AdminDashboard() {
                   )}
                   {tab === "tours" && (
                     <ToursManager
+                      housePhotos={housePhotos}
                       tours={tours}
                       onChanged={(message) => {
                         setToast(message);

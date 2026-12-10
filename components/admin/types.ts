@@ -96,18 +96,6 @@ export const CATEGORY_LABELS: Record<string, string> = {
   dahabiya: "Dahabiya",
 };
 
-export const IMAGE_PRESETS = [
-  "/images/philae.jpg",
-  "/images/nubia.jpg",
-  "/images/nubia-desert.jpg",
-  "/images/luxor.jpg",
-  "/images/valley-kings.jpg",
-  "/images/dahabiya.jpg",
-  "/images/dahabiya-deck.jpg",
-  "/images/felucca.jpg",
-  "/images/hero-nile.jpg",
-];
-
 export function shortDate(value: string | null | undefined) {
   if (!value) return "—";
   return new Intl.DateTimeFormat("en-GB", {

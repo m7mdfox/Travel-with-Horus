@@ -24,10 +24,12 @@ import {
 
 export function ToursManager({
   tours,
+  housePhotos,
   onChanged,
   onToast,
 }: {
   tours: AdminTour[];
+  housePhotos: string[];
   onChanged: (message: string) => void;
   onToast: (message: string) => void;
 }) {
@@ -169,6 +171,7 @@ export function ToursManager({
       )}
 
       <TourEditor
+        housePhotos={housePhotos}
         open={editorOpen}
         tour={editorTour}
         onClose={() => setEditorOpen(false)}

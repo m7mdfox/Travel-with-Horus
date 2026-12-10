@@ -18,7 +18,6 @@ import {
 } from "lucide-react";
 import {
   CATEGORY_LABELS,
-  IMAGE_PRESETS,
   departureStatusMeta,
   type AdminTour,
 } from "@/components/admin/types";
@@ -55,14 +54,14 @@ type Draft = {
   addOns: AddOnDraft[];
 };
 
-const emptyDraft = (): Draft => ({
+const emptyDraft = (heroImage = ""): Draft => ({
   slug: "",
   title: "",
   category: "aswan",
   tagline: "",
   summary: "",
   description: "",
-  heroImage: IMAGE_PRESETS[0],
+  heroImage,
   gallery: [],
   durationDays: 3,
   priceEgp: 0,
@@ -399,17 +398,21 @@ function ImageUpload({
 export function TourEditor({
   open,
   tour,
+  housePhotos,
   onClose,
   onSaved,
   onToast,
 }: {
   open: boolean;
   tour: AdminTour | null;
+  housePhotos: string[];
   onClose: () => void;
   onSaved: (message: string) => void;
   onToast: (message: string) => void;
 }) {
-  const [draft, setDraft] = useState<Draft>(emptyDraft);
+  const [draft, setDraft] = useState<Draft>(() => emptyDraft());
+  const [failedPhotos, setFailedPhotos] = useState<string[]>([]);
+  const defaultPhoto = housePhotos.includes("/images/philae.jpg") ? "/images/philae.jpg" : housePhotos[0];
   const [busy, setBusy] = useState(false);
   const [heroUploading, setHeroUploading] = useState(false);
   const [galleryUploading, setGalleryUploading] = useState(false);
@@ -420,13 +423,13 @@ export function TourEditor({
 
   useEffect(() => {
     if (!open) return;
-    setDraft(tour ? fromTour(tour) : emptyDraft());
+    setDraft(tour ? fromTour(tour) : emptyDraft(defaultPhoto));
     setError(null);
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [open, tour]);
+  }, [open, tour, defaultPhoto]);
 
   useEffect(() => {
     if (!open) return;
@@ -698,7 +701,7 @@ export function TourEditor({
                 </p>
 
                 <div className="flex flex-wrap gap-1.5">
-                  {IMAGE_PRESETS.map((image) => (
+                  {housePhotos.filter((image) => !failedPhotos.includes(image)).map((image) => (
                     <button
                       key={image}
                       type="button"
@@ -711,7 +714,8 @@ export function TourEditor({
                       title={image}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={image} alt="" className="h-full w-full object-cover" />
+                      <img src={image} alt="" className="h-full w-full object-cover"
+                        onError={() => setFailedPhotos((current) => [...current, image])} />
                       {draft.heroImage === image && (
                         <span className="absolute inset-0 flex items-center justify-center bg-terracotta/35 text-cream">
                           <Check size={13} />
