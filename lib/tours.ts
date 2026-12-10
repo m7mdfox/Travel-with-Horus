@@ -81,24 +81,36 @@ export function toTourView(
 const tourInclude = { departures: true } as const;
 
 export async function getTours(): Promise<TourView[]> {
-  const tours = await prisma.tour.findMany({
-    include: tourInclude,
-    orderBy: [{ featured: "desc" }, { priceEgp: "asc" }],
-  });
-  return tours.map(toTourView);
+  try {
+    const tours = await prisma.tour.findMany({
+      include: tourInclude,
+      orderBy: [{ featured: "desc" }, { priceEgp: "asc" }],
+    });
+    return tours.map(toTourView);
+  } catch {
+    return [];
+  }
 }
 
 export async function getFeaturedTours(): Promise<TourView[]> {
-  const tours = await getTours();
-  return tours.filter((t) => t.featured).slice(0, 4);
+  try {
+    const tours = await getTours();
+    return tours.filter((t) => t.featured).slice(0, 4);
+  } catch {
+    return [];
+  }
 }
 
 export async function getTourBySlug(slug: string): Promise<TourView | null> {
-  const tour = await prisma.tour.findUnique({
-    where: { slug },
-    include: { departures: true, addOns: true },
-  });
-  return tour ? toTourView(tour) : null;
+  try {
+    const tour = await prisma.tour.findUnique({
+      where: { slug },
+      include: { departures: true, addOns: true },
+    });
+    return tour ? toTourView(tour) : null;
+  } catch {
+    return null;
+  }
 }
 
 export type TourFilters = {
@@ -132,5 +144,9 @@ export function filterTours(tours: TourView[], { category, duration, date }: Tou
 }
 
 export async function getReviews() {
-  return prisma.review.findMany({ where: { featured: true } });
+  try {
+    return await prisma.review.findMany({ where: { featured: true } });
+  } catch {
+    return [];
+  }
 }

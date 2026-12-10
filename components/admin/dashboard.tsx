@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
   Compass,
+  Database,
   LayoutDashboard,
   Loader2,
   LogOut,
@@ -39,6 +40,7 @@ export function AdminDashboard() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [seeding, setSeeding] = useState(false);
 
   const load = useCallback(async (quiet = false) => {
     if (quiet) setRefreshing(true);
@@ -113,6 +115,21 @@ export function AdminDashboard() {
   const logout = async () => {
     await fetch("/api/admin/auth", { method: "DELETE" });
     window.location.reload();
+  };
+
+  const seedStarterTours = async () => {
+    setSeeding(true);
+    try {
+      const response = await fetch("/api/admin/seed", { method: "POST" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not seed the database.");
+      setToast(data.message || "Starter tours added.");
+      await load(true);
+    } catch (seedError) {
+      setToast(seedError instanceof Error ? seedError.message : "Could not seed the database.");
+    } finally {
+      setSeeding(false);
+    }
   };
 
   const tabs: { id: Tab; label: string; icon: typeof Ticket; badge?: number }[] = [
@@ -201,6 +218,31 @@ export function AdminDashboard() {
           </div>
         ) : (
           <>
+            {tours.length === 0 && (
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-gold/40 bg-sand/45 px-5 py-4">
+                <div>
+                  <p className="text-[11px] font-bold tracking-[0.2em] text-terracotta uppercase">
+                    Empty database
+                  </p>
+                  <p className="mt-1 text-[13px] text-lapis/65">
+                    No tours found. Seed the starter tours to populate the live database.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void seedStarterTours()}
+                  disabled={seeding}
+                  className="inline-flex items-center gap-2 rounded-full bg-terracotta px-5 py-2.5 text-[10.5px] font-bold tracking-[0.16em] text-cream uppercase transition-colors hover:bg-lapis disabled:opacity-60"
+                >
+                  {seeding ? (
+                    <Loader2 size={14} className="animate-spin" />
+                  ) : (
+                    <Database size={14} />
+                  )}
+                  Seed Starter Tours
+                </button>
+              </div>
+            )}
             {/* KPI strip */}
             <div className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <article className="relative overflow-hidden rounded-sm border border-gold/40 bg-sand/45 p-5">

@@ -105,6 +105,16 @@ export async function POST(request: Request) {
     await mkdir(directory, { recursive: true });
     await writeFile(path.join(directory, filename), bytes, { flag: "wx" });
   } catch (error) {
+    const code = (error as NodeJS.ErrnoException)?.code;
+    if (code === "EROFS" || code === "EACCES" || code === "EPERM") {
+      return NextResponse.json(
+        {
+          error:
+            "Direct disk uploads require cloud storage on serverless hosting; paste an image URL or select a house photo.",
+        },
+        { status: 501 },
+      );
+    }
     console.error("POST /api/admin/upload failed", error);
     return NextResponse.json(
       { error: "Could not save the photo on the server. Please try again." },
