@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { INLINE_TOUR_PHOTO_MAX, INLINE_TOUR_PHOTO_PREFIX } from "@/lib/inline-tour-photo";
 
 export const TOUR_CATEGORIES = ["aswan", "nubia", "luxor", "dahabiya"] as const;
 
@@ -71,6 +72,24 @@ function stringList(value: unknown, max = 24) {
     .map((item) => item.trim())
     .filter(Boolean)
     .slice(0, max);
+}
+
+function tourPhoto(value: string) {
+  if (!/^data:/i.test(value)) return value;
+  if (value.length > INLINE_TOUR_PHOTO_MAX) {
+    throw new AdminError(400, "An inline photo is too large. Upload it again to compress it.");
+  }
+
+  const base64 = value.slice(INLINE_TOUR_PHOTO_PREFIX.length);
+  if (!value.startsWith(INLINE_TOUR_PHOTO_PREFIX) ||
+      base64.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) {
+    throw new AdminError(400, "An inline photo must be a valid WebP image.");
+  }
+  const header = Buffer.from(base64.slice(0, 16), "base64");
+  if (header.toString("ascii", 0, 4) !== "RIFF" || header.toString("ascii", 8, 12) !== "WEBP") {
+    throw new AdminError(400, "An inline photo must be a valid WebP image.");
+  }
+  return value;
 }
 
 export type DepartureInput = { id?: string; date: string; seats: number };
@@ -179,8 +198,8 @@ export function parseTourInput(body: unknown): TourInput {
     tagline: text(raw.tagline, 160),
     summary: text(raw.summary, 420),
     description: text(raw.description, 5000),
-    heroImage: text(raw.heroImage, 500) || "/images/hero-nile.jpg",
-    gallery: stringList(raw.gallery, 12),
+    heroImage: (typeof raw.heroImage === "string" ? tourPhoto(raw.heroImage.trim()) : "") || "/images/hero-nile.jpg",
+    gallery: stringList(raw.gallery, 12).map(tourPhoto),
     durationDays,
     priceEgp,
     priceUsd,

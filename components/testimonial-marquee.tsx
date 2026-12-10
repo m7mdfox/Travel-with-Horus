@@ -1,7 +1,4 @@
-"use client";
-
 import { Star } from "lucide-react";
-import { motion } from "framer-motion";
 import { SectionLabel } from "@/components/nubian-trim";
 
 type Review = {
@@ -13,9 +10,9 @@ type Review = {
   tourTitle: string;
 };
 
-function ReviewCard({ review }: { review: Review }) {
+function ReviewCard({ review, duplicate }: { review: Review; duplicate: boolean }) {
   return (
-    <figure className="mx-2 flex w-[310px] shrink-0 flex-col justify-between rounded-sm border border-gold/35 bg-sand/50 p-6 sm:w-[380px]">
+    <figure aria-hidden={duplicate || undefined} data-duplicate={duplicate ? "" : undefined} className="mx-2 flex w-[min(310px,calc(100vw-3rem))] shrink-0 flex-col justify-between rounded-sm border border-gold/35 bg-sand/50 p-6 sm:w-[380px]">
       <div>
         <div className="flex gap-1">
           {Array.from({ length: review.rating }).map((_, i) => (
@@ -47,6 +44,7 @@ function ReviewCard({ review }: { review: Review }) {
 }
 
 export function TestimonialMarquee({ reviews }: { reviews: Review[] }) {
+  if (!reviews.length) return null;
   const first = reviews.slice(0, Math.ceil(reviews.length / 2));
   const second = reviews.slice(Math.ceil(reviews.length / 2));
 
@@ -63,14 +61,13 @@ export function TestimonialMarquee({ reviews }: { reviews: Review[] }) {
       </div>
 
       <div className="marquee space-y-4" aria-label="Traveller reviews">
-        {[first, second].map((row, rowIndex) => (
-          <div key={rowIndex} className="relative overflow-hidden">
+        {[first, second].filter((row) => row.length).map((row, rowIndex) => (
+          <div key={rowIndex} className="marquee-window relative overflow-hidden" tabIndex={0} role="region" aria-label={`Traveller reviews, row ${rowIndex + 1}`}>
             <div
-              className={`marquee-track ${rowIndex === 1 ? "reverse" : ""}`}
-              style={{ animationPlayState: undefined }}
+              className={`marquee-track will-change-transform ${rowIndex === 1 ? "reverse" : ""}`}
             >
-              {[...row, ...row, ...row, ...row].map((review, i) => (
-                <ReviewCard key={`${review.id}-${i}`} review={review} />
+              {Array.from({ length: Math.ceil(6 / row.length) * 2 }, () => row).flat().map((review, i) => (
+                <ReviewCard key={`${review.id}-${i}`} review={review} duplicate={i >= row.length} />
               ))}
             </div>
             <div className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-cream to-transparent sm:w-32" />
@@ -79,15 +76,11 @@ export function TestimonialMarquee({ reviews }: { reviews: Review[] }) {
         ))}
       </div>
 
-      <motion.p
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.8 }}
+      <p
         className="mt-8 text-center text-[10px] font-bold tracking-[0.32em] text-lapis/40 uppercase"
       >
         ★ 4.9 average · 443 reviews · TripAdvisor & Google
-      </motion.p>
+      </p>
     </section>
   );
 }

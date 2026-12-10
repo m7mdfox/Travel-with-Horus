@@ -54,15 +54,36 @@
   background-size: 22px 22px;
 }
 
-.hero-grain::after {
+.hero-vignette {
+  background:
+    linear-gradient(180deg, rgb(13 32 53 / 70%), transparent 24%),
+    linear-gradient(90deg, rgb(13 32 53 / 86%), rgb(13 32 53 / 58%) 47%, transparent 90%),
+    linear-gradient(0deg, var(--color-lapis), transparent 38%),
+    radial-gradient(ellipse at 75% 30%, rgb(212 160 62 / 34%), transparent 55%);
+}
+
+.glass.hero-finder {
+  background: linear-gradient(120deg, rgb(253 249 240 / 98%), rgb(245 230 204 / 96%));
+  border-color: var(--color-gold);
+  outline: 1px solid rgb(212 160 62 / 45%);
+  outline-offset: 4px;
+  backdrop-filter: none;
+}
+
+.category-frame::before,
+.category-frame::after {
   content: "";
   position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.35;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
-  background-size: 4px 4px;
-  mix-blend-mode: overlay;
+  width: 22px;
+  height: 22px;
+  background: linear-gradient(135deg, var(--color-gold) 25%, transparent 25%) 0 0 / 7px 7px;
+  mask: linear-gradient(135deg, black 50%, transparent 50%);
+}
+
+.category-frame::after {
+  right: 0;
+  bottom: 0;
+  transform: rotate(180deg);
 }
 
 .glass {
@@ -79,17 +100,32 @@
 
 /* ---------- Motion ---------- */
 
-@keyframes slow-zoom {
-  0% {
-    transform: scale(1.04);
-  }
-  100% {
-    transform: scale(1.18);
-  }
+@keyframes hero-enter {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
-.animate-slow-zoom {
-  animation: slow-zoom 26s ease-in-out infinite alternate;
+.hero-intro {
+  animation: hero-enter 650ms ease-out;
+}
+
+@keyframes sun-breathe {
+  from { opacity: 0.18; transform: scale(0.97); }
+  to { opacity: 0.32; transform: scale(1); }
+}
+
+.hero-sun {
+  opacity: 0.26;
+  animation: sun-breathe 5s ease-in-out infinite alternate;
+}
+
+@keyframes compass-dip {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, 5px, 0); }
+}
+
+.hero-compass {
+  animation: compass-dip 2s ease-in-out 3;
 }
 
 @keyframes marquee-left {
@@ -101,15 +137,6 @@
   }
 }
 
-@keyframes marquee-right {
-  from {
-    transform: translate3d(-50%, 0, 0);
-  }
-  to {
-    transform: translate3d(0, 0, 0);
-  }
-}
-
 .marquee-track {
   display: flex;
   width: max-content;
@@ -117,58 +144,13 @@
 }
 
 .marquee-track.reverse {
-  animation-name: marquee-right;
+  animation-direction: reverse;
   animation-duration: 70s;
 }
 
 .marquee:hover .marquee-track,
 .marquee:focus-within .marquee-track {
   animation-play-state: paused;
-}
-
-@keyframes drift {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0;
-  }
-  15% {
-    opacity: 0.8;
-  }
-  85% {
-    opacity: 0.55;
-  }
-  100% {
-    transform: translate3d(var(--drift-x, 30px), -140px, 0) scale(0.6);
-    opacity: 0;
-  }
-}
-
-.dust {
-  animation: drift var(--duration, 14s) linear infinite;
-  animation-delay: var(--delay, 0s);
-}
-
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
-}
-
-.text-shimmer {
-  background: linear-gradient(
-    100deg,
-    var(--color-gold) 20%,
-    #f6dfae 40%,
-    var(--color-gold) 60%
-  );
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: shimmer 6s linear infinite;
 }
 
 .link-underline {
@@ -201,12 +183,29 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-slow-zoom,
-  .dust,
-  .marquee-track,
-  .text-shimmer {
+  html { scroll-behavior: auto; }
+
+  .hero-intro,
+  .hero-sun,
+  .hero-compass {
     animation: none !important;
   }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), (hover: none) {
+  .marquee-window { overflow-x: auto; }
+
+  .marquee-track {
+    animation: none;
+    will-change: auto;
+  }
+
+  .marquee-track [data-duplicate] { display: none; }
 }
 
 /* ---------- Printable booking receipt ---------- */

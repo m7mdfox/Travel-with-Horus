@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowUpRight, CalendarDays, Users } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Star, Users } from "lucide-react";
 import { Price } from "@/components/currency-provider";
 import { CATEGORY_META, DEPARTURE_LABELS, formatDateShort } from "@/lib/format";
 import type { TourView } from "@/lib/tours";
@@ -15,15 +15,19 @@ const statusStyles: Record<string, string> = {
 
 export function TourCard({ tour, index = 0 }: { tour: TourView; index?: number }) {
   const meta = CATEGORY_META[tour.category];
-  const departure = tour.nextDeparture;
+  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Africa/Cairo" }).format(new Date());
+  const departure = tour.departures.find((item) =>
+    item.date.slice(0, 10) >= today && item.status !== "soldout" && item.seats > 0,
+  );
 
   return (
     <motion.article
       initial={{ opacity: 0, y: 26 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
+      viewport={{ once: true, amount: 0.15 }}
+      data-reveal=""
       transition={{ duration: 0.7, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
-      className="group relative flex h-full flex-col overflow-hidden rounded-sm border border-gold/35 bg-sand/40"
+      className="group relative isolate flex h-full flex-col border border-gold/50 bg-cream shadow-sm transition-[box-shadow,border-color] duration-300 hover:border-gold hover:shadow-[0_10px_30px_rgba(212,160,62,0.25)] focus-within:border-gold"
     >
       <div className="relative aspect-[4/3] overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -31,26 +35,20 @@ export function TourCard({ tour, index = 0 }: { tour: TourView; index?: number }
           src={tour.heroImage}
           alt={tour.title}
           loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-[1.4s] ease-out group-hover:scale-[1.07]"
+          decoding="async"
+          className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-lapis/70 via-transparent to-transparent opacity-80" />
 
-        <span className="absolute top-4 left-4 rounded-full border border-cream/30 bg-lapis/70 px-3 py-1 text-[9px] font-bold tracking-[0.25em] text-cream uppercase backdrop-blur-sm">
+        <span className="absolute top-5 left-0 border-y border-r border-gold bg-lapis px-4 py-2 text-[10px] font-bold tracking-widest text-cream uppercase">
           {meta?.label ?? tour.category}
         </span>
 
-        <span className="absolute top-4 right-4 flex items-center gap-1 rounded-full bg-cream/90 px-2.5 py-1 text-[10px] font-bold text-lapis">
-          ★ {tour.rating.toFixed(1)}
-        </span>
+      </div>
 
-        {departure && (
-          <span
-            className={`absolute bottom-4 left-4 flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[9px] font-bold tracking-[0.16em] uppercase ${statusStyles[departure.status] ?? "bg-lapis text-cream"}`}
-          >
-            <CalendarDays size={11} />
-            {formatDateShort(departure.date)} · {DEPARTURE_LABELS[departure.status]}
-          </span>
-        )}
+      <div className="relative -mt-7 mr-4 self-end border border-gold bg-lapis px-4 py-2 text-cream shadow-md">
+        <span className="block text-[10px] text-sand">From / person</span>
+        <Price egp={tour.priceEgp} usd={tour.priceUsd} className="font-display text-lg font-semibold" />
       </div>
 
       <div className="flex flex-1 flex-col p-5 sm:p-6">
@@ -72,20 +70,27 @@ export function TourCard({ tour, index = 0 }: { tour: TourView; index?: number }
           {tour.summary}
         </p>
 
-        <div className="mt-auto flex items-end justify-between gap-4 border-t border-gold/30 pt-5 mt-5">
-          <div>
-            <span className="block text-[9px] font-bold tracking-[0.3em] text-lapis/45 uppercase">
-              From / person
+        <div className="mt-auto pt-5">
+          <div className="flex items-center justify-between gap-2 border-t border-gold/40 pt-4">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-lapis">
+              <span className="inline-flex items-center gap-1.5">
+                <Star size={14} aria-hidden="true" className="fill-gold text-lapis" />
+                {tour.reviewCount > 0
+                  ? `${tour.rating.toFixed(1)} · ${tour.reviewCount} ${tour.reviewCount === 1 ? "review" : "reviews"}`
+                  : "No reviews yet"}
+              </span>
+              {departure && (
+                <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 ${statusStyles[departure.status] ?? "bg-lapis text-cream"}`}>
+                  <CalendarDays size={12} aria-hidden="true" />
+                  Next <time dateTime={departure.date}>{formatDateShort(departure.date)}</time>
+                  {departure.status === "limited" && ` · ${DEPARTURE_LABELS.limited}`}
+                </span>
+              )}
+            </div>
+            <span className="grid size-10 shrink-0 place-items-center rounded-full border border-gold/50 text-lapis transition-colors group-hover:bg-lapis group-hover:text-cream">
+              <ArrowUpRight size={16} aria-hidden="true" />
             </span>
-            <Price
-              egp={tour.priceEgp}
-              usd={tour.priceUsd}
-              className="font-display text-[19px] font-semibold text-terracotta"
-            />
           </div>
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-lapis/20 text-lapis transition-all duration-300 group-hover:border-terracotta group-hover:bg-terracotta group-hover:text-cream">
-            <ArrowUpRight size={16} />
-          </span>
         </div>
       </div>
     </motion.article>

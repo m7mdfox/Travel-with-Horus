@@ -40,14 +40,14 @@ export function Navbar() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
-        solid ? "glass border-b border-gold/25 shadow-[0_10px_40px_-30px_rgba(30,77,123,0.7)]" : "bg-transparent"
+      className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
+        solid ? "border-gold/35 bg-cream shadow-sm" : "border-transparent bg-transparent"
       }`}
     >
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-5 px-5 py-3 sm:px-8 lg:h-24">
+      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:gap-5 sm:px-8 lg:h-24 2xl:max-w-[90rem]">
         <Link
           href="/"
-          className="group flex items-center gap-3.5"
+          className="group flex items-center gap-2.5 sm:gap-3.5"
           aria-label="Travel with Horus home"
         >
           <span className="transition-transform duration-500 group-hover:-rotate-6">
@@ -60,7 +60,7 @@ export function Navbar() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-4 lg:flex xl:gap-6">
+        <nav className="hidden items-center gap-4 xl:flex 2xl:gap-5">
           {links.map((link) => (
             <Link
               key={link.label}
@@ -114,7 +114,7 @@ export function Navbar() {
 
           <Link
             href="/tours"
-            className="hidden rounded-full bg-terracotta px-5 py-2.5 text-[11px] font-bold tracking-[0.18em] text-cream uppercase transition-all hover:bg-lapis hover:shadow-[0_10px_30px_-12px_rgba(200,90,50,0.8)] md:inline-flex"
+            className="hidden shrink-0 rounded-full bg-terracotta px-5 py-2.5 text-[11px] font-bold tracking-[0.18em] text-cream uppercase transition-colors hover:bg-lapis 2xl:inline-flex"
           >
             Plan a journey
           </Link>
@@ -124,7 +124,7 @@ export function Navbar() {
             onClick={() => setOpen((v) => !v)}
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
-            className={`inline-flex h-10 w-10 items-center justify-center rounded-full border transition-colors lg:hidden ${
+            className={`inline-flex size-11 items-center justify-center rounded-full border transition-colors xl:hidden ${
               solid ? "border-lapis/20 text-lapis" : "border-cream/30 text-cream"
             }`}
           >
@@ -136,11 +136,11 @@ export function Navbar() {
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
+            initial={{ y: -8, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: -8, opacity: 0 }}
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="overflow-hidden border-t border-gold/20 bg-cream/95 lg:hidden"
+            className="absolute inset-x-0 top-full max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-gold/20 bg-cream xl:hidden"
           >
             <div className="flex flex-col gap-1 px-5 py-5">
               {links.map((link, i) => (

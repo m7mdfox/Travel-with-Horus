@@ -1,86 +1,66 @@
-"use client";
-
 import Link from "next/link";
-import { useRef } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { ArrowUpRight, Ship } from "lucide-react";
 import { CATEGORY_META } from "@/lib/format";
+import { Price } from "@/components/currency-provider";
 import { SectionLabel } from "@/components/nubian-trim";
 import { Reveal } from "@/components/reveal";
+import type { TourView } from "@/lib/tours";
 
 const order = ["aswan", "nubia", "luxor", "dahabiya"];
 
-function CategoryCard({ slug, index }: { slug: string; index: number }) {
+function CategoryCard({ slug, index, tours }: { slug: string; index: number; tours: TourView[] }) {
   const meta = CATEGORY_META[slug];
-  const ref = useRef<HTMLDivElement>(null);
-  const px = useMotionValue(0);
-  const py = useMotionValue(0);
-  const rotateX = useSpring(useTransform(py, [-0.5, 0.5], [7, -7]), { stiffness: 200, damping: 20 });
-  const rotateY = useSpring(useTransform(px, [-0.5, 0.5], [-8, 8]), { stiffness: 200, damping: 20 });
-
-  const onMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = ref.current?.getBoundingClientRect();
-    if (!rect) return;
-    px.set((e.clientX - rect.left) / rect.width - 0.5);
-    py.set((e.clientY - rect.top) / rect.height - 0.5);
-  };
 
   return (
-    <motion.div
-      ref={ref}
-      onMouseMove={onMove}
-      onMouseLeave={() => {
-        px.set(0);
-        py.set(0);
-      }}
-      initial={{ opacity: 0, y: 32 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.8, delay: index * 0.1, ease: [0.16, 1, 0.3, 1] }}
-      style={{ rotateX, rotateY, transformPerspective: 900 }}
-      className="group relative"
-    >
+    <Reveal delay={index * 0.08}>
       <Link
         href={`/tours?category=${slug}`}
-        className="relative block aspect-[3/4] overflow-hidden rounded-sm border border-gold/40 bg-lapis"
+        className="group relative isolate flex min-h-[24rem] items-end overflow-hidden border border-gold/65 bg-lapis xl:min-h-[28rem]"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={meta.image}
-          alt={`${meta.label} journeys`}
+          alt=""
           loading="lazy"
-          className="absolute inset-0 h-full w-full object-cover opacity-90 transition-all duration-[1.2s] ease-out group-hover:scale-110 group-hover:opacity-100"
+          decoding="async"
+          className="absolute inset-0 -z-20 size-full object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-lapis via-lapis/35 to-lapis/5 transition-opacity duration-500 group-hover:from-lapis/95" />
-
-        <div className="nubian-trim absolute inset-x-0 top-0 h-3 opacity-70 transition-opacity group-hover:opacity-100" />
-
-        <div className="absolute inset-x-0 bottom-0 p-5 text-cream sm:p-6">
-          <span className="mb-3 block text-[9px] font-bold tracking-[0.4em] text-gold/90 uppercase">
-            0{index + 1} — Collection
-          </span>
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-lapis from-15% via-lapis/75 via-45% to-lapis/5" />
+        <div aria-hidden="true" className="category-frame pointer-events-none absolute inset-3 border border-gold/40" />
+        <div className="w-full p-6 text-cream">
+          {tours.length > 0 && (
+            <div className="mb-4 flex flex-wrap gap-1.5 text-xs">
+              <span className="rounded-full border border-gold/60 bg-lapis px-2.5 py-1">
+                {tours.length} {tours.length === 1 ? "tour" : "tours"}
+              </span>
+              <span className="rounded-full bg-sand px-2.5 py-1 font-semibold text-lapis">
+                From <Price egp={Math.min(...tours.map((tour) => tour.priceEgp))} usd={Math.min(...tours.map((tour) => tour.priceUsd))} />
+              </span>
+            </div>
+          )}
           <h3 className="font-display text-[26px] leading-none font-semibold uppercase">
             {meta.label}
           </h3>
-          <p className="mt-3 max-h-0 overflow-hidden text-[13px] leading-relaxed text-cream/80 transition-all duration-500 group-hover:max-h-24">
+          <p className="mt-3 text-sm leading-relaxed text-cream">
             {meta.blurb}
           </p>
-          <span className="mt-4 flex items-center gap-2 text-[10px] font-bold tracking-[0.25em] uppercase text-gold">
+          <span className="mt-4 flex items-center gap-2 text-xs font-semibold text-sand">
             View journeys
             <ArrowUpRight
               size={13}
-              className="transition-transform duration-500 group-hover:translate-x-1 group-hover:-translate-y-1"
+              aria-hidden="true"
+              className="text-gold motion-safe:transition-[transform,translate,opacity] motion-safe:duration-300 opacity-75 group-hover:opacity-100 motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1"
             />
           </span>
         </div>
       </Link>
-    </motion.div>
+    </Reveal>
   );
 }
 
-export function CategoryShowcase() {
+export function CategoryShowcase({ tours }: { tours: TourView[] }) {
   return (
-    <section className="relative bg-cream py-20 sm:py-28">
+    <section id="destinations" className="relative scroll-mt-24 bg-cream py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <Reveal className="max-w-xl">
@@ -99,7 +79,7 @@ export function CategoryShowcase() {
 
         <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {order.map((slug, i) => (
-            <CategoryCard key={slug} slug={slug} index={i} />
+            <CategoryCard key={slug} slug={slug} index={i} tours={tours.filter((tour) => tour.category === slug)} />
           ))}
         </div>
 

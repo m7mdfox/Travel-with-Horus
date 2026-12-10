@@ -10,3 +10,6 @@ prisma/dev.db-journal
 # Manager photo uploads stay on the server, not in git
 public/uploads/*
 !public/uploads/.gitkeep
+
+.vercel
+.env*

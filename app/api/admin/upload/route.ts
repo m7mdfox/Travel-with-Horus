@@ -54,6 +54,47 @@ function timestamp() {
   return new Date().toISOString().replace(/[-:]/g, "").replace("T", "-").slice(0, 15);
 }
 
+async function saveToCloud(filename: string, bytes: Uint8Array<ArrayBuffer>, mime: string) {
+  const token = process.env.BLOB_READ_WRITE_TOKEN;
+  if (!token) {
+    return NextResponse.json(
+      { error: "This host cannot store uploads on disk and has no Blob storage configured." },
+      { status: 501 },
+    );
+  }
+
+  try {
+    const response = await fetch(`https://blob.vercel-storage.com/${encodeURIComponent(filename)}`, {
+      method: "PUT",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": mime,
+        "x-api-version": "7",
+        "x-content-type": mime,
+        "x-vercel-blob-access": "public",
+      },
+      body: bytes,
+      redirect: "error",
+      signal: AbortSignal.timeout(20_000),
+    });
+    if (!response.ok) {
+      console.error("POST /api/admin/upload: Blob returned", response.status);
+    } else {
+      const blob: { url?: unknown } = await response.json();
+      if (typeof blob.url === "string" && new URL(blob.url).protocol === "https:") {
+        return NextResponse.json({ url: blob.url }, { status: 201 });
+      }
+    }
+  } catch {
+    console.error("POST /api/admin/upload: Blob upload failed");
+  }
+
+  return NextResponse.json(
+    { error: "Cloud storage could not save the photo. Please try again." },
+    { status: 502 },
+  );
+}
+
 export async function POST(request: Request) {
   const denied = await requireAdmin();
   if (denied) return denied;
@@ -101,19 +142,15 @@ export async function POST(request: Request) {
   const filename = `${timestamp()}-${safeStem(file.name)}-${randomBytes(3).toString("hex")}.${ext}`;
   const directory = path.join(process.cwd(), "public", "uploads");
 
+  if (process.env.VERCEL === "1") return saveToCloud(filename, bytes, mime);
+
   try {
     await mkdir(directory, { recursive: true });
     await writeFile(path.join(directory, filename), bytes, { flag: "wx" });
   } catch (error) {
     const code = (error as NodeJS.ErrnoException)?.code;
     if (code === "EROFS" || code === "EACCES" || code === "EPERM") {
-      return NextResponse.json(
-        {
-          error:
-            "Direct disk uploads require cloud storage on serverless hosting; paste an image URL or select a house photo.",
-        },
-        { status: 501 },
-      );
+      return saveToCloud(filename, bytes, mime);
     }
     console.error("POST /api/admin/upload failed", error);
     return NextResponse.json(

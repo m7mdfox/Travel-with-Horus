@@ -1,16 +1,16 @@
 import { Hero } from "@/components/hero";
 import { CategoryShowcase } from "@/components/category-showcase";
 import { FeaturedJourneys } from "@/components/featured-journeys";
-import { WhyHorus } from "@/components/why-horus";
+import { DahabiyaDifference, WhyHorus } from "@/components/why-horus";
 import { TestimonialMarquee } from "@/components/testimonial-marquee";
 import { AboutAswan, ContactBand } from "@/components/about-contact";
-import { NubianBand, NubianTrim } from "@/components/nubian-trim";
-import { getFeaturedTours, getReviews } from "@/lib/tours";
+import { NubianBand } from "@/components/nubian-trim";
+import { getTours, getReviews } from "@/lib/tours";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [tours, reviews] = await Promise.all([getFeaturedTours(), getReviews()]);
+  const [tours, reviews] = await Promise.all([getTours(), getReviews()]);
 
   return (
     <>
@@ -30,16 +30,15 @@ export default async function HomePage() {
         </div>
       </div>
 
-      <CategoryShowcase />
+      <NubianBand background="#1E4D7B" />
+      <CategoryShowcase tours={tours} />
 
-      <FeaturedJourneys tours={tours} />
+      <FeaturedJourneys tours={tours.filter((tour) => tour.featured).slice(0, 4)} />
 
+      <NubianBand background="#1E4D7B" />
       <WhyHorus />
-
-      <div className="bg-cream pt-12">
-        <NubianTrim className="mx-auto max-w-3xl px-6 text-gold" height={12} />
-      </div>
-
+      <NubianBand background="#FDF9F0" />
+      <DahabiyaDifference />
       <TestimonialMarquee reviews={reviews} />
 
       <AboutAswan />

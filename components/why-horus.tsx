@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { animate, motion, useInView, useMotionValue, useTransform } from "framer-motion";
-import { Compass, HeartHandshake, Leaf, ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import { animate, motion, useInView, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
+import { ArrowUpRight, Compass, HeartHandshake, Leaf, ShieldCheck } from "lucide-react";
 import { SectionLabel } from "@/components/nubian-trim";
 import { Reveal } from "@/components/reveal";
 
@@ -38,20 +39,26 @@ const pillars = [
 
 function Counter({ value, suffix = "" }: { value: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-60px" });
+  const inView = useInView(ref, { once: true, amount: 0.15 });
+  const reducedMotion = useReducedMotion();
+  const finalValue = value.toLocaleString("en-US");
   const count = useMotionValue(0);
   const display = useTransform(count, (v) => Math.round(v).toLocaleString("en-US"));
 
   useEffect(() => {
-    if (!inView) return;
-    const controls = animate(count, value, { duration: 1.9, ease: [0.16, 1, 0.3, 1] });
+    if (!inView || reducedMotion) return;
+    const controls = animate(count, value, { duration: 1.25, ease: [0.16, 1, 0.3, 1] });
     return () => controls.stop();
-  }, [inView, value, count]);
+  }, [inView, reducedMotion, value, count]);
 
   return (
     <span ref={ref} className="tabular-nums">
-      <motion.span>{display}</motion.span>
-      {suffix}
+      <span className="sr-only">{finalValue}{suffix}</span>
+      <span aria-hidden="true">
+        <span className="hidden motion-reduce:inline">{finalValue}</span>
+        <motion.span className="motion-reduce:hidden">{display}</motion.span>
+        {suffix}
+      </span>
     </span>
   );
 }
@@ -60,7 +67,6 @@ export function WhyHorus() {
   return (
     <section className="relative overflow-hidden bg-lapis py-20 text-cream sm:py-28">
       <div className="absolute inset-0 opacity-[0.07] [background-image:radial-gradient(#D4A03E_1px,transparent_1px)] [background-size:26px_26px]" />
-      <div className="absolute -top-32 -right-24 h-80 w-80 rounded-full bg-gold/10 blur-3xl" />
 
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <div className="grid gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
@@ -142,6 +148,29 @@ export function WhyHorus() {
               </div>
             </Reveal>
           ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function DahabiyaDifference() {
+  return (
+    <section className="bg-cream px-5 py-16 sm:px-8 sm:py-24">
+      <div className="mx-auto grid max-w-7xl border-y border-gold/65 md:grid-cols-[1.1fr_1fr]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/images/dahabiya.jpg" alt="A dahabiya sailing the Nile" loading="lazy" decoding="async" className="aspect-[4/3] size-full object-cover md:aspect-auto" />
+        <div className="flex flex-col items-start justify-center bg-sand/40 px-5 py-10 sm:p-12 lg:p-16">
+          <h2 className="max-w-lg font-display text-[clamp(1.8rem,3.5vw,3rem)] leading-tight font-semibold text-lapis">
+            The Dahabiya &amp; Aswan Difference
+          </h2>
+          <p className="mt-5 max-w-prose leading-relaxed text-lapis/85">
+            Sail under canvas with your own crew, stop at quiet riverbanks, and explore
+            temples and Nubian villages with the Aswani guides who call this stretch of the Nile home.
+          </p>
+          <Link href="/tours?category=dahabiya" className="mt-6 inline-flex min-h-11 items-center gap-2 border-b border-gold font-semibold text-lapis hover:text-terracotta">
+            Explore dahabiya cruises <ArrowUpRight size={16} aria-hidden="true" />
+          </Link>
         </div>
       </div>
     </section>

@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * Brand mark. Drop your own artwork at /public/logo.png (navbar) or
- * /public/emblem.png (footer). The inline SVG shows until that file exists.
+ * Brand mark. Use the small PNG variants for display and keep the originals
+ * as source artwork. The inline SVG is the fallback.
  *
  * The PNG files have a wide empty margin around the artwork, so the image is
  * zoomed inside its frame (default 1.35) to fill the space cleanly.
@@ -13,7 +13,7 @@ import { useEffect, useRef, useState } from "react";
 const SIZE_CLASS = {
   sm: "h-12 w-12",
   md: "h-14 w-14",
-  nav: "h-14 w-14 sm:h-16 sm:w-16 lg:h-[68px] lg:w-[68px]",
+  nav: "h-12 w-12 sm:h-16 sm:w-16 lg:h-[68px] lg:w-[68px]",
   lg: "h-[68px] w-[68px]",
   xl: "h-24 w-24",
   "2xl": "h-28 w-28",
@@ -34,7 +34,7 @@ export function LogoMark({
 }) {
   const [failed, setFailed] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
-  const src = emblem ? "/emblem.png" : "/logo.png";
+  const src = emblem ? "/emblem-sm.png" : "/logo-sm.png";
 
   useEffect(() => {
     const img = imgRef.current;
@@ -59,6 +59,8 @@ export function LogoMark({
         ref={imgRef}
         src={src}
         alt=""
+        loading="eager"
+        decoding="async"
         aria-hidden="true"
         draggable={false}
         onError={() => setFailed(true)}
@@ -112,7 +114,7 @@ export function Wordmark({ light = false, large = false }: { light?: boolean; la
     <span className="flex flex-col leading-none whitespace-nowrap">
       <span
         className={`font-display font-semibold tracking-[0.16em] uppercase ${
-          large ? "text-[17px] sm:text-[19px]" : "text-[15px] sm:text-[17px]"
+          large ? "text-[13px] sm:text-[19px]" : "text-[15px] sm:text-[17px]"
         } ${light ? "text-cream" : "text-lapis"}`}
       >
         Travel with Horus

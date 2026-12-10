@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 /** Nubian triangular trim used between sections. */
 export function NubianTrim({
   className = "",
@@ -29,19 +31,16 @@ export function NubianBand({
   color?: string;
   background?: string;
 }) {
+  const patternId = `nubian-${useId()}`;
+
   return (
     <div className={`w-full overflow-hidden ${className}`} style={{ background }} aria-hidden="true">
-      <svg
-        className="h-4 w-full"
-        viewBox="0 0 240 16"
-        preserveAspectRatio="none"
-        fill="none"
-      >
-        <path
-          d="M0 16 10 0l10 16L30 0l10 16L50 0l10 16L70 0l10 16L90 0l10 16 10-16 10 16 10-16 10 16 10-16 10 16 10-16 10 16 10-16 10 16 10-16 10 16 10-16 10 16Z"
-          fill={color}
-          opacity="0.85"
-        />
+      <svg className="block h-4 w-full" fill="none">
+        <pattern id={patternId} width="36" height="16" patternUnits="userSpaceOnUse">
+          <path d="M0 1h36M0 15h36M0 13 9 4l9 9 9-9 9 9" stroke={color} />
+          <path d="m18 3 3 3-3 3-3-3Z" fill={color} />
+        </pattern>
+        <rect width="100%" height="16" fill={`url(#${patternId})`} />
       </svg>
     </div>
   );

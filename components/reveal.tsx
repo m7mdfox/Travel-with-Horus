@@ -28,7 +28,8 @@ export function Reveal({
       className={className}
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once, margin: "-80px" }}
+      viewport={{ once, amount: 0.15 }}
+      data-reveal=""
       transition={{ duration: 0.85, delay, ease }}
     >
       {children}
@@ -50,7 +51,7 @@ export function Stagger({
       className={className}
       initial="hidden"
       whileInView="show"
-      viewport={{ once: true, margin: "-70px" }}
+      viewport={{ once: true, amount: 0.15 }}
       variants={{
         hidden: {},
         show: { transition: { staggerChildren: 0.12, delayChildren: delay } },
@@ -69,7 +70,7 @@ export function StaggerItem({
   className?: string;
 }) {
   return (
-    <motion.div className={className} variants={revealVariants}>
+    <motion.div className={className} variants={revealVariants} data-reveal="">
       {children}
     </motion.div>
   );

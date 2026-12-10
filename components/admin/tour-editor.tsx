@@ -22,6 +22,7 @@ import {
   departureStatusMeta,
   type AdminTour,
 } from "@/components/admin/types";
+import { INLINE_TOUR_PHOTO_MAX, INLINE_TOUR_PHOTO_PREFIX } from "@/lib/inline-tour-photo";
 
 type DepartureDraft = { id?: string; date: string; seats: number };
 type AddOnDraft = {
@@ -159,26 +160,81 @@ function seatLabel(seats: number) {
   return seats === 0 ? "soldout" : seats <= 4 ? "limited" : "available";
 }
 
-const UPLOAD_MAX_BYTES = 8 * 1024 * 1024;
 const UPLOAD_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const UPLOAD_TARGET_BYTES = 300_000;
+
+async function preparePhoto(source: string) {
+  const image = new Image();
+  image.src = source;
+  await image.decode();
+
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("This browser cannot process photos.");
+
+  const resize = (maxSide: number) => {
+    const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  };
+
+  const encode = (type: string) =>
+    new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.82));
+
+  for (let maxSide = 1600; maxSide >= 320; maxSide = Math.floor(maxSide * 0.8)) {
+    resize(maxSide);
+    const webp = await encode("image/webp");
+    const photo = webp?.type === "image/webp" ? webp : await encode("image/jpeg");
+    if (!photo || (photo.type !== "image/webp" && photo.type !== "image/jpeg")) {
+      throw new Error("This browser could not compress the photo.");
+    }
+    if (photo.size > UPLOAD_TARGET_BYTES) continue;
+
+    return {
+      photo,
+      inlineUrl() {
+        for (let inlineSide = maxSide; inlineSide >= 200; inlineSide = Math.floor(inlineSide * 0.8)) {
+          if (inlineSide !== maxSide) resize(inlineSide);
+          const url = canvas.toDataURL("image/webp", 0.80);
+          if (!url.startsWith(INLINE_TOUR_PHOTO_PREFIX)) {
+            throw new Error("This browser cannot save inline WebP photos. Try a newer browser or paste a photo URL.");
+          }
+          if (url.length <= INLINE_TOUR_PHOTO_MAX) return url;
+        }
+        throw new Error("The photo is too large to save inline. Try a smaller photo.");
+      },
+    };
+  }
+  throw new Error("This photo could not be compressed. Try a smaller photo.");
+}
 
 /** Drag-and-drop or pick a photo, watch it upload, and hand the URL back. */
 function ImageUpload({
   label,
   onUploaded,
+  onBusyChange,
+  hasInline,
+  disabled = false,
 }: {
   label: string;
   onUploaded: (url: string) => void;
+  onBusyChange: (busy: boolean) => void;
+  hasInline: boolean;
+  disabled?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const previewRef = useRef<string | null>(null);
+  const uploadRef = useRef<AbortController | null>(null);
   const [dragging, setDragging] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
+  const [preparing, setPreparing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
 
   useEffect(
     () => () => {
+      uploadRef.current?.abort();
       if (previewRef.current) URL.revokeObjectURL(previewRef.current);
     },
     [],
@@ -190,74 +246,84 @@ function ImageUpload({
     setPreview(null);
   };
 
-  const upload = (file: File) => {
+  const upload = async (file: File) => {
+    if (disabled || uploadRef.current) return;
     setError(null);
     const type = (file.type || "").toLowerCase();
     if (!UPLOAD_TYPES.includes(type)) {
       setError("Use a JPG, PNG or WEBP photo. This file is a different type.");
       return;
     }
-    if (file.size > UPLOAD_MAX_BYTES) {
-      setError(`That photo is ${(file.size / (1024 * 1024)).toFixed(1)} MB. The limit is 8 MB.`);
-      return;
-    }
-
     clearPreview();
+    const controller = new AbortController();
+    uploadRef.current = controller;
+    onBusyChange(true);
+    setPreparing(true);
     const local = URL.createObjectURL(file);
     previewRef.current = local;
     setPreview(local);
-    setProgress(0);
+    try {
+      const { photo, inlineUrl } = await preparePhoto(local);
+      if (controller.signal.aborted) return;
+      const ext = photo.type === "image/webp" ? "webp" : "jpg";
+      const stem = file.name.replace(/\.[^.]+$/, "") || "photo";
+      const body = new FormData();
+      body.append("file", photo, `${stem}.${ext}`);
 
-    const body = new FormData();
-    body.append("file", file);
+      setPreparing(false);
+      setProgress(0);
+      const request = await new Promise<XMLHttpRequest>((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", "/api/admin/upload");
+        xhr.responseType = "json";
+        xhr.timeout = 30_000;
+        xhr.upload.onprogress = (event) => {
+          if (event.lengthComputable) setProgress(Math.round((event.loaded / event.total) * 100));
+        };
+        xhr.onload = () => resolve(xhr);
+        xhr.onerror = xhr.ontimeout = () => reject(new Error("Network problem. Please try again."));
+        xhr.onabort = () => reject(new Error("Upload cancelled."));
+        controller.signal.addEventListener("abort", () => xhr.abort(), { once: true });
+        xhr.send(body);
+      });
 
-    const request = new XMLHttpRequest();
-    request.open("POST", "/api/admin/upload");
-    request.upload.onprogress = (event) => {
-      if (event.lengthComputable) {
-        setProgress(Math.round((event.loaded / event.total) * 100));
+      if (controller.signal.aborted) return;
+      if (request.status === 501) {
+        onUploaded(inlineUrl());
+      } else if (request.status === 201 && typeof request.response?.url === "string") {
+        onUploaded(request.response.url);
+      } else {
+        throw new Error(request.response?.error || "The upload failed. Please try again.");
       }
-    };
-    request.onload = () => {
-      setProgress(null);
-      let data: { url?: string; error?: string } = {};
-      try {
-        data = JSON.parse(request.responseText);
-      } catch {
-        data = {};
+    } catch (failure) {
+      if (!controller.signal.aborted) {
+        setError(failure instanceof Error ? failure.message : "Could not prepare the photo.");
       }
-      if (request.status >= 200 && request.status < 300 && typeof data.url === "string") {
+    } finally {
+      uploadRef.current = null;
+      onBusyChange(false);
+      if (!controller.signal.aborted) {
         clearPreview();
-        onUploaded(data.url);
-        return;
+        setPreparing(false);
+        setProgress(null);
       }
-      clearPreview();
-      setError(
-        typeof data.error === "string" ? data.error : "The upload failed. Please try again.",
-      );
-    };
-    request.onerror = () => {
-      clearPreview();
-      setProgress(null);
-      setError("Network problem. Please try again.");
-    };
-    request.send(body);
+    }
   };
 
-  const busy = progress !== null;
+  const busy = preparing || progress !== null;
 
   return (
     <div>
       <div
         onDragOver={(event) => {
           event.preventDefault();
-          if (!busy) setDragging(true);
+          if (!busy && !disabled) setDragging(true);
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={(event) => {
           event.preventDefault();
           setDragging(false);
-          if (busy) return;
+          if (busy || disabled) return;
           const file = event.dataTransfer.files?.[0];
           if (file) upload(file);
         }}
@@ -293,30 +359,35 @@ function ImageUpload({
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
-              disabled={busy}
+              disabled={busy || disabled}
               className="flex items-center gap-1.5 rounded-sm bg-terracotta px-3 py-1.5 text-[9px] font-bold tracking-[0.14em] text-cream uppercase transition-colors hover:bg-lapis disabled:opacity-60"
             >
               {busy ? <Loader2 size={11} className="animate-spin" /> : <UploadCloud size={11} />}
-              {busy ? `Uploading ${progress}%` : label}
+              {preparing ? "Compressing photo…" : progress !== null ? `Uploading ${progress}%` : label}
             </button>
             <p className="mt-1 text-[10px] text-lapis/40">
-              Drag a photo here, or choose a file. JPG, PNG or WEBP · up to 8 MB.
+              Drag a JPG, PNG or WebP photo here, or choose one from your device.
             </p>
+            {hasInline && (
+              <p role="status" className="mt-1.5 inline-block rounded-full border border-gold/40 bg-sand/60 px-2 py-0.5 text-[10px] text-lapis">
+                Saved inline for cloud deployment
+              </p>
+            )}
           </div>
         </div>
 
-        {busy && (
+        {progress !== null && (
           <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-lapis/10">
             <div
               className="h-full bg-terracotta transition-all duration-200"
-              style={{ width: `${progress ?? 0}%` }}
+              style={{ width: `${progress}%` }}
             />
           </div>
         )}
       </div>
 
       {error && (
-        <p className="mt-1.5 flex items-start gap-1.5 text-[10.5px] leading-snug text-terracotta">
+        <p role="alert" className="mt-1.5 flex items-start gap-1.5 text-[10.5px] leading-snug text-terracotta">
           <AlertTriangle size={11} className="mt-0.5 shrink-0" />
           {error}
         </p>
@@ -340,7 +411,10 @@ export function TourEditor({
 }) {
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [busy, setBusy] = useState(false);
+  const [heroUploading, setHeroUploading] = useState(false);
+  const [galleryUploading, setGalleryUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const uploadPending = heroUploading || galleryUploading;
 
   const editing = !!tour;
 
@@ -375,6 +449,7 @@ export function TourEditor({
   );
 
   const save = async () => {
+    if (busy || uploadPending) return;
     setError(null);
     if (draft.title.trim().length < 3) {
       setError("Give the tour a title of at least 3 characters.");
@@ -460,7 +535,7 @@ export function TourEditor({
                 <button
                   type="button"
                   onClick={() => void save()}
-                  disabled={busy}
+                  disabled={busy || uploadPending}
                   className="flex items-center gap-1.5 rounded-sm bg-terracotta px-4 py-2 text-[9.5px] font-bold tracking-[0.14em] text-cream uppercase transition-colors hover:bg-lapis disabled:opacity-60"
                 >
                   {busy ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
@@ -610,7 +685,13 @@ export function TourEditor({
                   </div>
                 </div>
 
-                <ImageUpload label="Upload hero photo" onUploaded={(url) => set("heroImage", url)} />
+                <ImageUpload
+                  label="Upload hero photo"
+                  onUploaded={(url) => set("heroImage", url)}
+                  onBusyChange={setHeroUploading}
+                  hasInline={draft.heroImage.startsWith(INLINE_TOUR_PHOTO_PREFIX)}
+                  disabled={busy}
+                />
 
                 <p className="text-[9px] font-bold tracking-[0.22em] text-lapis/50 uppercase">
                   Or pick a house photo
@@ -676,12 +757,16 @@ export function TourEditor({
 
                   <ImageUpload
                     label="Upload gallery photo"
-                    onUploaded={(url) => set("gallery", [...draft.gallery, url])}
+                    onUploaded={(url) => setDraft((current) => ({ ...current, gallery: [...current.gallery, url] }))}
+                    onBusyChange={setGalleryUploading}
+                    hasInline={draft.gallery.some((url) => url.startsWith(INLINE_TOUR_PHOTO_PREFIX))}
+                    disabled={busy || draft.gallery.length >= 12}
                   />
 
                   <button
                     type="button"
                     onClick={() => set("gallery", [...draft.gallery, ""])}
+                    disabled={busy || galleryUploading || draft.gallery.length >= 12}
                     className="flex items-center gap-1 text-[9.5px] font-bold tracking-[0.16em] text-terracotta uppercase hover:text-lapis"
                   >
                     <Plus size={11} /> Add gallery image by URL
@@ -986,7 +1071,7 @@ export function TourEditor({
                 onClick={() => {
                   void save().catch(() => onToast("Could not save the tour."));
                 }}
-                disabled={busy}
+                disabled={busy || uploadPending}
                 className="flex items-center gap-1.5 rounded-sm bg-lapis px-5 py-2.5 text-[9.5px] font-bold tracking-[0.16em] text-cream uppercase transition-colors hover:bg-terracotta disabled:opacity-60"
               >
                 {busy ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
