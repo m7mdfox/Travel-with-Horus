@@ -7,6 +7,7 @@ import { TourCard } from "@/components/tour-card";
 import { NubianBand } from "@/components/nubian-trim";
 import { CATEGORY_META, DEPARTURE_LABELS } from "@/lib/format";
 import type { TourView } from "@/lib/tours";
+import { matchesTourDuration, tourDurationOptions } from "@/lib/tour-duration";
 
 export type ExplorerState = {
   category: string;
@@ -15,13 +16,6 @@ export type ExplorerState = {
   q: string;
   sort: string;
 };
-
-const durations = [
-  { value: "all", label: "Any length" },
-  { value: "short", label: "2 – 3 days" },
-  { value: "mid", label: "4 – 5 days" },
-  { value: "long", label: "6+ days" },
-];
 
 const sorts = [
   { value: "featured", label: "Featured" },
@@ -33,6 +27,7 @@ const ease = [0.16, 1, 0.3, 1] as const;
 
 export function ToursExplorer({ tours, initial }: { tours: TourView[]; initial: ExplorerState }) {
   const [state, setState] = useState<ExplorerState>(initial);
+  const durations = tourDurationOptions(state.duration);
 
   const update = (patch: Partial<ExplorerState>) =>
     setState((current) => ({ ...current, ...patch }));
@@ -56,9 +51,7 @@ export function ToursExplorer({ tours, initial }: { tours: TourView[]; initial: 
     const filtered = tours.filter((tour) => {
       if (state.category !== "all" && tour.category !== state.category) return false;
 
-      if (state.duration === "short" && tour.durationDays > 3) return false;
-      if (state.duration === "mid" && (tour.durationDays < 4 || tour.durationDays > 5)) return false;
-      if (state.duration === "long" && tour.durationDays < 6) return false;
+      if (!matchesTourDuration(tour.durationDays, state.duration)) return false;
 
       if (targetDate && !Number.isNaN(targetDate.getTime())) {
         const hasSeats = tour.departures.some(
@@ -242,7 +235,7 @@ export function ToursExplorer({ tours, initial }: { tours: TourView[]; initial: 
                 onClick={() => update({ category: "all" })}
                 className={chip(state.category === "all")}
               >
-                All
+                All Journeys
               </button>
               {Object.entries(CATEGORY_META).map(([slug, category]) => (
                 <button
@@ -270,7 +263,7 @@ export function ToursExplorer({ tours, initial }: { tours: TourView[]; initial: 
             </div>
 
             <div className="mt-3 flex flex-wrap items-center gap-3 sm:hidden">
-              <label className="relative flex-1">
+              <label className="relative min-w-0 flex-1">
                 <span className="sr-only">Departure date</span>
                 <CalendarDays
                   size={14}
@@ -281,15 +274,15 @@ export function ToursExplorer({ tours, initial }: { tours: TourView[]; initial: 
                   value={state.date}
                   min={new Date().toISOString().slice(0, 10)}
                   onChange={(e) => update({ date: e.target.value })}
-                  className="h-10 w-full rounded-sm border border-lapis/15 bg-cream pr-2 pl-8 text-[12px] text-lapis outline-none [color-scheme:light]"
+                  className="h-11 w-full min-w-0 rounded-sm border border-lapis/15 bg-cream pr-1 pl-7 text-xs text-lapis outline-none [color-scheme:light] focus:border-gold"
                 />
               </label>
-              <label>
+              <label className="min-w-0 max-w-[55%]">
                 <span className="sr-only">Duration</span>
                 <select
                   value={state.duration}
                   onChange={(e) => update({ duration: e.target.value })}
-                  className="h-10 rounded-sm border border-lapis/15 bg-cream px-2 text-[12px] font-medium text-lapis outline-none"
+                  className="h-11 w-full rounded-sm border border-lapis/15 bg-cream px-2 text-xs font-medium text-lapis outline-none focus:border-gold"
                 >
                   {durations.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -311,7 +304,7 @@ export function ToursExplorer({ tours, initial }: { tours: TourView[]; initial: 
             {filteredCount > 0 && (
               <button
                 type="button"
-                onClick={() => setState({ ...initial, sort: "featured" })}
+                onClick={() => setState({ category: "all", duration: "all", date: "", q: "", sort: "featured" })}
                 className="inline-flex items-center gap-1 rounded-full border border-lapis/20 px-3 py-1 text-[9px] font-bold tracking-[0.18em] text-lapis/60 uppercase transition-colors hover:border-terracotta hover:text-terracotta"
               >
                 <X size={10} /> Clear {filteredCount} filter{filteredCount > 1 ? "s" : ""}

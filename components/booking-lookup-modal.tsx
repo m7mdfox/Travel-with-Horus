@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   CalendarDays,
@@ -67,12 +68,15 @@ export function BookingLookupButton({
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setOpen(false);
+      }
     };
-    window.addEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey, true);
     return () => {
       document.body.style.overflow = previous;
-      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keydown", onKey, true);
     };
   }, [open]);
 
@@ -117,8 +121,8 @@ export function BookingLookupButton({
         onClick={openModal}
         className={
           variant === "menu"
-            ? "flex w-full items-center gap-2 border-b border-lapis/10 py-3 text-left font-display text-lg text-lapis"
-            : `hidden items-center gap-1.5 text-[10px] font-bold tracking-[0.16em] uppercase transition-colors lg:inline-flex ${
+            ? "flex min-h-11 w-full items-center gap-2 border-b border-gold/45 py-2 text-left font-display text-base text-lapis"
+            : `hidden min-h-11 items-center gap-1.5 text-[10px] font-bold tracking-[0.16em] uppercase transition-colors lg:inline-flex ${
                 tone === "light"
                   ? "text-cream/85 hover:text-gold"
                   : "text-lapis/75 hover:text-terracotta"
@@ -128,13 +132,14 @@ export function BookingLookupButton({
         <Search size={variant === "menu" ? 16 : 12} /> Track booking
       </button>
 
+      {typeof document !== "undefined" && createPortal(
       <AnimatePresence>
         {open && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[80] flex items-start justify-center overflow-y-auto bg-lapis/60 px-4 py-10 backdrop-blur-sm sm:items-center"
+            className="fixed inset-0 z-[80] flex items-start justify-center overflow-y-auto bg-lapis/95 px-4 py-10 sm:items-center"
             role="dialog"
             aria-modal="true"
             aria-label="Check my booking"
@@ -283,7 +288,9 @@ export function BookingLookupButton({
             </motion.div>
           </motion.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>,
+      document.body,
+      )}
     </>
   );
 }

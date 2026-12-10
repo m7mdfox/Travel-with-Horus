@@ -62,14 +62,6 @@
     radial-gradient(ellipse at 75% 30%, rgb(212 160 62 / 34%), transparent 55%);
 }
 
-.glass.hero-finder {
-  background: linear-gradient(120deg, rgb(253 249 240 / 98%), rgb(245 230 204 / 96%));
-  border-color: var(--color-gold);
-  outline: 1px solid rgb(212 160 62 / 45%);
-  outline-offset: 4px;
-  backdrop-filter: none;
-}
-
 .category-frame::before,
 .category-frame::after {
   content: "";
@@ -109,6 +101,15 @@
   animation: hero-enter 650ms ease-out;
 }
 
+@keyframes hero-settle {
+  from { transform: scale(1.035); }
+  to { transform: scale(1); }
+}
+
+.hero-photo {
+  animation: hero-settle 1.5s ease-out;
+}
+
 @keyframes sun-breathe {
   from { opacity: 0.18; transform: scale(0.97); }
   to { opacity: 0.32; transform: scale(1); }
@@ -116,7 +117,7 @@
 
 .hero-sun {
   opacity: 0.26;
-  animation: sun-breathe 5s ease-in-out infinite alternate;
+  animation: sun-breathe 3s ease-out alternate 2;
 }
 
 @keyframes compass-dip {
@@ -186,6 +187,7 @@
   html { scroll-behavior: auto; }
 
   .hero-intro,
+  .hero-photo,
   .hero-sun,
   .hero-compass {
     animation: none !important;

@@ -17,15 +17,15 @@ export default async function HomePage() {
       <Hero />
 
       <div className="bg-lapis py-5">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-3 px-5 text-[9px] font-bold tracking-[0.34em] text-cream/60 uppercase sm:justify-between sm:px-8">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-4 gap-y-2 px-5 text-[10px] font-semibold tracking-widest text-cream/80 uppercase lg:justify-between sm:px-8">
           <span>Private departures</span>
-          <span className="text-gold">◆</span>
+          <span aria-hidden="true" className="hidden text-gold lg:inline">◆</span>
           <span>Nubian guides</span>
-          <span className="text-gold">◆</span>
+          <span aria-hidden="true" className="hidden text-gold lg:inline">◆</span>
           <span>Dahabiya sailing</span>
-          <span className="text-gold">◆</span>
+          <span aria-hidden="true" className="hidden text-gold lg:inline">◆</span>
           <span>Max 12 travellers</span>
-          <span className="text-gold">◆</span>
+          <span aria-hidden="true" className="hidden text-gold lg:inline">◆</span>
           <span>Since 2011</span>
         </div>
       </div>

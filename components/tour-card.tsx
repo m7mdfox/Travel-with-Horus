@@ -27,9 +27,9 @@ export function TourCard({ tour, index = 0 }: { tour: TourView; index?: number }
       viewport={{ once: true, amount: 0.15 }}
       data-reveal=""
       transition={{ duration: 0.7, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
-      className="group relative isolate flex h-full flex-col border border-gold/50 bg-cream shadow-sm transition-[box-shadow,border-color] duration-300 hover:border-gold hover:shadow-[0_10px_30px_rgba(212,160,62,0.25)] focus-within:border-gold"
+      className="group relative isolate flex h-full min-w-0 flex-col overflow-x-hidden border border-gold/50 bg-cream shadow-sm transition-colors hover:border-gold focus-within:border-gold"
     >
-      <div className="relative aspect-[4/3] overflow-hidden">
+      <div className="relative aspect-[16/10] overflow-hidden sm:aspect-[4/3]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={tour.heroImage}
@@ -66,7 +66,7 @@ export function TourCard({ tour, index = 0 }: { tour: TourView; index?: number }
           </Link>
         </h3>
 
-        <p className="mt-2 line-clamp-2 text-[13.5px] leading-relaxed text-lapis/65">
+        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-lapis/75">
           {tour.summary}
         </p>
 
@@ -87,7 +87,7 @@ export function TourCard({ tour, index = 0 }: { tour: TourView; index?: number }
                 </span>
               )}
             </div>
-            <span className="grid size-10 shrink-0 place-items-center rounded-full border border-gold/50 text-lapis transition-colors group-hover:bg-lapis group-hover:text-cream">
+            <span className="grid size-11 shrink-0 place-items-center rounded-full border border-gold/50 text-lapis transition-colors group-hover:bg-lapis group-hover:text-cream">
               <ArrowUpRight size={16} aria-hidden="true" />
             </span>
           </div>

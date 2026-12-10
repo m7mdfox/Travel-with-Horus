@@ -15,7 +15,7 @@ function CategoryCard({ slug, index, tours }: { slug: string; index: number; tou
     <Reveal delay={index * 0.08}>
       <Link
         href={`/tours?category=${slug}`}
-        className="group relative isolate flex min-h-[24rem] items-end overflow-hidden border border-gold/65 bg-lapis xl:min-h-[28rem]"
+        className="group relative isolate flex min-h-[19rem] items-end overflow-hidden border border-gold/65 bg-lapis sm:min-h-[24rem] xl:min-h-[28rem]"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -27,7 +27,7 @@ function CategoryCard({ slug, index, tours }: { slug: string; index: number; tou
         />
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-lapis from-15% via-lapis/75 via-45% to-lapis/5" />
         <div aria-hidden="true" className="category-frame pointer-events-none absolute inset-3 border border-gold/40" />
-        <div className="w-full p-6 text-cream">
+        <div className="w-full min-w-0 p-5 text-cream sm:p-6">
           {tours.length > 0 && (
             <div className="mb-4 flex flex-wrap gap-1.5 text-xs">
               <span className="rounded-full border border-gold/60 bg-lapis px-2.5 py-1">
@@ -60,13 +60,13 @@ function CategoryCard({ slug, index, tours }: { slug: string; index: number; tou
 
 export function CategoryShowcase({ tours }: { tours: TourView[] }) {
   return (
-    <section id="destinations" className="relative scroll-mt-24 bg-cream py-20 sm:py-28">
+    <section id="destinations" className="relative scroll-mt-24 overflow-x-hidden bg-cream py-12 sm:py-24">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <Reveal className="max-w-xl">
             <SectionLabel>Four ways to meet the Nile</SectionLabel>
             <h2 className="mt-4 font-display text-[clamp(1.9rem,4vw,3rem)] leading-[1.05] font-semibold text-lapis">
-              Choose your Egypt
+              Choose your Nile journey
             </h2>
           </Reveal>
           <Reveal delay={0.1}>
@@ -77,7 +77,7 @@ export function CategoryShowcase({ tours }: { tours: TourView[] }) {
           </Reveal>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:mt-10 sm:grid-cols-2 lg:grid-cols-4">
           {order.map((slug, i) => (
             <CategoryCard key={slug} slug={slug} index={i} tours={tours.filter((tour) => tour.category === slug)} />
           ))}
@@ -99,7 +99,7 @@ export function CategoryShowcase({ tours }: { tours: TourView[] }) {
             </div>
             <Link
               href="/tailor-made"
-              className="group inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-terracotta px-6 py-3 text-[10.5px] font-bold tracking-[0.18em] text-cream uppercase transition-colors hover:bg-lapis"
+              className="group inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-terracotta px-4 py-3 text-xs font-bold text-cream transition-colors hover:bg-lapis sm:px-6"
             >
               Start a custom trip
               <ArrowUpRight

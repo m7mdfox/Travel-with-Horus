@@ -1,28 +1,28 @@
-import Link from "next/link";
-import { ArrowUpRight, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { TourFinder } from "@/components/tour-finder";
 
 export function Hero() {
   return (
     <section className="relative isolate bg-lapis text-cream">
-      <div className="relative isolate flex min-h-[78svh] items-center overflow-hidden pt-28 pb-26 sm:pt-36 sm:pb-32">
+      <div className="relative isolate flex items-center overflow-hidden pt-28 pb-16 sm:min-h-[73svh] sm:pt-36 sm:pb-32">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/images/hero-nile.jpg"
           alt="Feluccas sailing the Nile near Aswan at golden hour"
           fetchPriority="high"
-          className="absolute inset-0 -z-20 size-full object-cover object-[62%_center]"
+          decoding="async"
+          className="hero-photo absolute inset-0 -z-20 size-full object-cover object-[62%_center]"
         />
         <div aria-hidden="true" className="hero-vignette pointer-events-none absolute inset-0 -z-10" />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-3 top-24 bottom-14 border border-[rgba(212,160,62,0.45)] sm:inset-x-6" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-3 top-22 bottom-11 border border-gold/45 sm:inset-x-6 sm:top-26 sm:bottom-14" />
 
-        <div className="relative mx-auto w-full max-w-7xl px-8 sm:px-14">
+        <div className="relative mx-auto w-full max-w-7xl px-7 sm:px-14">
           <svg
             viewBox="0 0 240 240"
             fill="none"
             stroke="currentColor"
             aria-hidden="true"
-            className="hero-sun pointer-events-none absolute -top-16 left-8 -z-10 w-56 text-gold sm:left-40 sm:w-80"
+            className="hero-sun pointer-events-none absolute -top-7 left-10 -z-10 w-44 text-gold sm:-top-16 sm:left-40 sm:w-80"
           >
             <circle cx="120" cy="120" r="115" strokeDasharray="2 5" />
             <circle cx="120" cy="120" r="101" />
@@ -32,36 +32,30 @@ export function Hero() {
             <circle cx="120" cy="121" r="13" strokeWidth="2" />
           </svg>
           <div className="hero-intro max-w-2xl">
-            <p className="mb-5 flex items-center gap-3 text-xs font-semibold tracking-widest text-sand">
+            <p className="mb-3 flex items-center gap-2 text-[11px] font-semibold tracking-wider text-sand sm:mb-5 sm:text-xs">
               <span aria-hidden="true" className="h-px w-7 bg-gold" />
               Aswan · Nubia · Luxor · Dahabiya
             </p>
-            <h1 className="font-display text-[clamp(2.65rem,7vw,6rem)] leading-[0.98] font-semibold">
+            <h1 className="font-display text-4xl leading-[1.04] font-semibold sm:text-6xl lg:text-7xl">
               Sail the Nile
               <span className="block text-sand">like a local</span>
             </h1>
-            <p className="mt-5 max-w-lg leading-relaxed text-cream">
-              Private journeys through Aswan, Nubia and Luxor, and slow days aboard our
-              dahabiyas. Guided by Aswanis, paced for the river, capped at twelve travellers.
+            <p className="mt-3 max-w-lg text-sm leading-relaxed text-cream sm:mt-5 sm:text-base">
+              From airport and hotel pickups in Aswan and Luxor to private temple tours,
+              Nubian village stays, and slow days aboard traditional dahabiyas.
             </p>
-            <Link
-              href="/tours"
-              className="mt-7 inline-flex min-h-11 items-center gap-3 border border-gold bg-cream px-5 text-sm font-semibold text-lapis transition-colors hover:bg-sand"
-            >
-              Explore journeys <ArrowUpRight size={17} aria-hidden="true" />
-            </Link>
           </div>
         </div>
 
-        <a href="#destinations" aria-label="Scroll to destinations" className="absolute right-8 bottom-15 grid size-11 place-items-center sm:right-12">
+        <a href="#destinations" aria-label="Scroll to destinations" className="absolute right-12 bottom-16 hidden size-11 place-items-center sm:grid">
           <span className="hero-compass grid size-10 place-items-center rounded-full border border-gold/70 bg-lapis/80 text-sand">
             <ChevronDown size={20} aria-hidden="true" />
           </span>
         </a>
       </div>
 
-      <div className="relative z-10 mx-auto -mt-12 max-w-7xl px-5 pb-5 sm:px-8">
-        <TourFinder className="hero-finder" />
+      <div className="relative z-10 mx-auto -mt-9 max-w-7xl px-4 pb-4 sm:-mt-12 sm:px-8 sm:pb-5">
+        <TourFinder />
       </div>
     </section>
   );

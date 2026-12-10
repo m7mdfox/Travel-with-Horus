@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { matchesTourDuration } from "@/lib/tour-duration";
 import type { Departure, Tour } from "@prisma/client";
 
 export type TourWithDepartures = Tour & { departures: Departure[] };
@@ -123,11 +124,7 @@ export function filterTours(tours: TourView[], { category, duration, date }: Tou
   return tours.filter((tour) => {
     if (category && category !== "all" && tour.category !== category) return false;
 
-    if (duration && duration !== "any") {
-      if (duration === "short" && tour.durationDays > 3) return false;
-      if (duration === "mid" && (tour.durationDays < 4 || tour.durationDays > 5)) return false;
-      if (duration === "long" && tour.durationDays < 6) return false;
-    }
+    if (!matchesTourDuration(tour.durationDays, duration)) return false;
 
     if (date) {
       const target = new Date(date);

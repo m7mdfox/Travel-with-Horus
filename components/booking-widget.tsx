@@ -403,7 +403,7 @@ export function BookingWidget({ tour }: { tour: TourView }) {
                             onClick={() => setTravelers((n) => Math.max(1, n - 1))}
                             disabled={travelers <= 1}
                             aria-label="One fewer traveller"
-                            className="flex h-7 w-7 items-center justify-center rounded-full border border-lapis/25 text-lapis transition-colors hover:border-terracotta hover:text-terracotta disabled:opacity-30"
+                            className="flex size-11 shrink-0 items-center justify-center rounded-full border border-lapis/25 text-lapis transition-colors hover:border-terracotta hover:text-terracotta disabled:opacity-30"
                           >
                             <Minus size={12} />
                           </button>
@@ -415,7 +415,7 @@ export function BookingWidget({ tour }: { tour: TourView }) {
                             onClick={() => setTravelers((n) => Math.min(maxTravelers, n + 1))}
                             disabled={travelers >= maxTravelers}
                             aria-label="One more traveller"
-                            className="flex h-7 w-7 items-center justify-center rounded-full border border-lapis/25 text-lapis transition-colors hover:border-terracotta hover:text-terracotta disabled:opacity-30"
+                            className="flex size-11 shrink-0 items-center justify-center rounded-full border border-lapis/25 text-lapis transition-colors hover:border-terracotta hover:text-terracotta disabled:opacity-30"
                           >
                             <Plus size={12} />
                           </button>
