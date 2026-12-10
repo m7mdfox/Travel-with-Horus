@@ -1,0 +1,109 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Tour {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  category    String
+  tagline     String
+  summary     String
+  description String
+  heroImage   String
+  gallery     String
+  durationDays Int
+  priceEgp    Int
+  priceUsd    Int
+  maxGroup    Int
+  rating      Float
+  reviewCount Int
+  highlights  String
+  itinerary   String
+  inclusions  String
+  featured    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  departures Departure[]
+  addOns     AddOn[]
+  bookings   Booking[]
+}
+
+model Departure {
+  id      String   @id @default(cuid())
+  tourId  String
+  date    DateTime
+  status  String
+  seats   Int
+  tour    Tour     @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  bookings Booking[]
+
+  @@index([tourId])
+}
+
+model AddOn {
+  id          String  @id @default(cuid())
+  tourId      String
+  name        String
+  description String
+  priceEgp    Int
+  priceUsd    Int
+  tour        Tour    @relation(fields: [tourId], references: [id], onDelete: Cascade)
+
+  @@index([tourId])
+}
+
+model Booking {
+  id            String   @id @default(cuid())
+  reference     String   @unique
+  tourId        String
+  departureId   String?
+  fullName      String
+  email         String
+  phone         String
+  travelers     Int
+  addOns        String   @default("[]")
+  totalEgp      Int
+  totalUsd      Int
+  status        String   @default("pending")
+  notes         String?
+  managerNotes  String?  @default("")
+  createdAt     DateTime @default(now())
+
+  tour      Tour       @relation(fields: [tourId], references: [id])
+  departure Departure? @relation(fields: [departureId], references: [id])
+
+  @@index([tourId])
+}
+
+model CustomInquiry {
+  id                String   @id @default(cuid())
+  reference         String   @unique
+  fullName          String
+  email             String
+  phone             String
+  travelers         Int
+  preferredDates    String
+  durationDays      Int
+  interests         String   @default("[]")
+  accommodationTier String
+  notes             String?
+  status            String   @default("new")
+  managerNotes      String?  @default("")
+  createdAt         DateTime @default(now())
+}
+
+model Review {
+  id        String  @id @default(cuid())
+  name      String
+  country   String
+  quote     String
+  rating    Int
+  tourTitle String
+  featured  Boolean @default(true)
+}

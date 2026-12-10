@@ -1,0 +1,233 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #fdf9f0;
+  --color-sand: #f5e6cc;
+  --color-terracotta: #c85a32;
+  --color-lapis: #1e4d7b;
+  --color-gold: #d4a03e;
+
+  --font-display: var(--font-cinzel), "Cinzel", serif;
+  --font-body: var(--font-lora), "Lora", Georgia, serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-lapis);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: 0.01em;
+  }
+
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-lapis);
+  }
+}
+
+/* ---------- Nubian / pharaonic decorative pieces ---------- */
+
+.nubian-trim {
+  background-image: linear-gradient(135deg, var(--color-gold) 25%, transparent 25%),
+    linear-gradient(225deg, var(--color-gold) 25%, transparent 25%),
+    linear-gradient(45deg, var(--color-terracotta) 25%, transparent 25%),
+    linear-gradient(315deg, var(--color-terracotta) 25%, transparent 25%);
+  background-position: 8px 0, 8px 0, 0 0, 0 0;
+  background-size: 16px 16px;
+  background-repeat: repeat-x;
+}
+
+.paper-grain {
+  background-image: radial-gradient(rgba(30, 77, 123, 0.055) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.hero-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+  background-size: 4px 4px;
+  mix-blend-mode: overlay;
+}
+
+.glass {
+  background: rgba(253, 249, 240, 0.72);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+.glass-dark {
+  background: rgba(30, 77, 123, 0.55);
+  backdrop-filter: blur(16px) saturate(130%);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes slow-zoom {
+  0% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1.18);
+  }
+}
+
+.animate-slow-zoom {
+  animation: slow-zoom 26s ease-in-out infinite alternate;
+}
+
+@keyframes marquee-left {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marquee-right {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-left 55s linear infinite;
+}
+
+.marquee-track.reverse {
+  animation-name: marquee-right;
+  animation-duration: 70s;
+}
+
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.8;
+  }
+  85% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(var(--drift-x, 30px), -140px, 0) scale(0.6);
+    opacity: 0;
+  }
+}
+
+.dust {
+  animation: drift var(--duration, 14s) linear infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.text-shimmer {
+  background: linear-gradient(
+    100deg,
+    var(--color-gold) 20%,
+    #f6dfae 40%,
+    var(--color-gold) 60%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+
+.link-underline {
+  position: relative;
+}
+
+.link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  height: 1px;
+  width: 100%;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.link-underline:hover::after {
+  transform: scaleX(1);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-slow-zoom,
+  .dust,
+  .marquee-track,
+  .text-shimmer {
+    animation: none !important;
+  }
+}
+
+/* ---------- Printable booking receipt ---------- */
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+
+  .print-area,
+  .print-area * {
+    visibility: visible !important;
+  }
+
+  .print-area {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: #fdf9f0 !important;
+    color: #1e4d7b !important;
+  }
+}
