@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CONTACT_EMAIL, CONTACT_MAILTO, CONTACT_PHONE, CONTACT_TEL } from "@/lib/contact";
 import { ArrowLeft, Compass, Moon, Sailboat, Sunrise } from "lucide-react";
 import { NubianBand, NubianTrim, SectionLabel } from "@/components/nubian-trim";
 import { TailorMadeForm } from "@/components/tailor-made-form";
@@ -106,10 +107,10 @@ export default function TailorMadePage() {
 
               <p className="mt-5 text-[12px] leading-relaxed text-lapis/50">
                 Prefer to talk now? Write to{" "}
-                <a href="mailto:hello@travelwithhorus.com" className="text-terracotta hover:underline">
-                  hello@travelwithhorus.com
+                <a href={CONTACT_MAILTO} className="text-terracotta hover:underline">
+                  {CONTACT_EMAIL}
                 </a>{" "}
-                or call +20 100 123 4567.
+                or call <a href={CONTACT_TEL} className="text-terracotta hover:underline">{CONTACT_PHONE}</a>.
               </p>
             </div>
 

@@ -10,7 +10,7 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
-import { WHATSAPP_NUMBER } from "@/components/whatsapp-button";
+import { WHATSAPP_URL } from "@/lib/contact";
 import {
   ACCOMMODATION_META,
   ACCOMMODATION_TIERS,
@@ -140,7 +140,7 @@ export function TailorMadeForm() {
     const tierLabel =
       ACCOMMODATION_META[receipt.accommodationTier as AccommodationTier]?.label ??
       receipt.accommodationTier;
-    const whatsapp = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+    const whatsapp = `${WHATSAPP_URL}?text=${encodeURIComponent(
       `Hello Horus, I just sent a tailor-made inquiry (${receipt.reference}). ` +
         `${receipt.travelers} traveller${receipt.travelers === 1 ? "" : "s"}, ` +
         `${receipt.durationDays} days, ${receipt.preferredDates}. ` +

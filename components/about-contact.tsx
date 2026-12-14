@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CONTACT_EMAIL, CONTACT_MAILTO, CONTACT_PHONE, CONTACT_TEL, INSTAGRAM_URL, WHATSAPP_URL } from "@/lib/contact";
 import { ArrowUpRight, Clock, Globe2, Mail, MapPin, Phone } from "lucide-react";
 import { CATEGORY_META } from "@/lib/format";
 import { NubianBand, NubianTrim, SectionLabel } from "@/components/nubian-trim";
@@ -89,7 +90,7 @@ export function ContactBand() {
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <a
-              href="https://wa.me/201001234567"
+              href={WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="group inline-flex items-center gap-2 rounded-full bg-cream px-6 py-3.5 text-[11px] font-bold tracking-[0.2em] text-terracotta uppercase transition-colors hover:bg-gold hover:text-lapis"
@@ -98,11 +99,15 @@ export function ContactBand() {
               <ArrowUpRight size={14} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </a>
             <a
-              href="mailto:hello@travelwithhorus.com"
+              href={CONTACT_MAILTO}
               className="inline-flex items-center gap-2 rounded-full border border-cream/40 px-6 py-3.5 text-[11px] font-bold tracking-[0.2em] text-cream uppercase transition-colors hover:border-cream hover:bg-cream/10"
             >
               <Mail size={14} />
               Email us
+            </a>
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center rounded-full border border-cream/40 px-6 text-[11px] font-bold tracking-[0.2em] text-cream uppercase hover:bg-cream/10">
+              Instagram <ArrowUpRight size={14} className="ml-2" aria-hidden="true" />
             </a>
           </div>
 
@@ -113,8 +118,8 @@ export function ContactBand() {
           <div className="space-y-5 rounded-sm border border-cream/25 bg-lapis/25 p-6 backdrop-blur-sm sm:p-8">
             {[
               { icon: MapPin, label: "Office", value: "Corniche El Nil, Aswan 81511, Egypt" },
-              { icon: Phone, label: "Concierge", value: "+20 100 123 4567" },
-              { icon: Mail, label: "Email", value: "hello@travelwithhorus.com" },
+              { icon: Phone, label: "Concierge", value: <a href={CONTACT_TEL} className="hover:underline">{CONTACT_PHONE}</a> },
+              { icon: Mail, label: "Email", value: <a href={CONTACT_MAILTO} className="wrap-anywhere hover:underline">{CONTACT_EMAIL}</a> },
               { icon: Clock, label: "Hours", value: "Daily, 8:00 – 22:00 EET" },
               { icon: Globe2, label: "Languages", value: "English · Arabic · Nubian · French" },
             ].map((row) => (

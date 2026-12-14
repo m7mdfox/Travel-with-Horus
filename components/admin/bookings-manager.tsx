@@ -14,7 +14,7 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { WHATSAPP_NUMBER } from "@/components/whatsapp-button";
+import { WHATSAPP_NUMBER } from "@/lib/contact";
 import {
   BOOKING_STATUSES,
   bookingStatusMeta,

@@ -3,12 +3,12 @@
 import { motion } from "framer-motion";
 import { MessageCircle } from "lucide-react";
 
-export const WHATSAPP_NUMBER = "201001234567";
+import { WHATSAPP_URL } from "@/lib/contact";
 
 export function WhatsAppButton() {
   return (
     <motion.a
-      href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+      href={`${WHATSAPP_URL}?text=${encodeURIComponent(
         "Hello Horus, I would like to plan a journey on the Nile.",
       )}`}
       target="_blank"

@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { NubianTrim } from "@/components/nubian-trim";
+import { WHATSAPP_URL } from "@/lib/contact";
 
 type LookupResult = {
   reference: string;
@@ -282,7 +283,7 @@ export function BookingLookupButton({
 
                 <p className="mt-4 text-[10.5px] leading-relaxed text-lapis/40">
                   Your reference is in the confirmation receipt we sent. Questions? Message our
-                  Aswan concierge on WhatsApp.
+                  Aswan concierge <a href={WHATSAPP_URL} className="font-semibold text-lapis underline">on WhatsApp</a>.
                 </p>
               </div>
             </motion.div>

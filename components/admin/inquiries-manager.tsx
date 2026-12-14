@@ -15,7 +15,7 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { WHATSAPP_NUMBER } from "@/components/whatsapp-button";
+import { WHATSAPP_NUMBER } from "@/lib/contact";
 import { shortDate, type AdminInquiry } from "@/components/admin/types";
 import {
   ACCOMMODATION_META,

@@ -5,6 +5,7 @@ import { CalendarDays, Check, ChevronDown, Minus, Plus } from "lucide-react";
 import { useCurrency } from "@/components/currency-provider";
 import { calculateJourneyPrice } from "@/lib/journey-price";
 import { formatDate, formatPrice } from "@/lib/format";
+import { CONTACT_MAILTO, WHATSAPP_URL } from "@/lib/contact";
 import { isTravelDate, tomorrowInEgypt, tomorrowLocal } from "@/lib/travel-date";
 import type { BookingReceipt } from "@/app/api/bookings/route";
 import type { TourView } from "@/lib/tours";
@@ -100,6 +101,10 @@ export function BookingWidget({ tour, tomorrowISO }: { tour: TourView; tomorrowI
       <p className="mt-2 text-sm">{receipt.tourTitle} · {receipt.travelers} guests</p>
       {receipt.departureDate && <p className="mt-1 text-sm">{formatDate(receipt.departureDate)}</p>}
       <p className="mt-2 font-semibold">{prices(receipt.totalEgp, receipt.totalUsd)}</p>
+      <div className="mt-2 flex flex-wrap gap-x-4 text-sm">
+        <a href={WHATSAPP_URL} className="inline-flex min-h-12 items-center underline">WhatsApp us</a>
+        <a href={CONTACT_MAILTO} className="inline-flex min-h-12 items-center underline">Email us</a>
+      </div>
       <button type="button" onClick={() => window.print()} className="mt-2 min-h-12 underline">Print receipt</button>
     </section>
   );

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CONTACT_EMAIL, CONTACT_MAILTO, CONTACT_PHONE, CONTACT_TEL, INSTAGRAM_URL } from "@/lib/contact";
 import { LogoMark } from "@/components/logo";
 import { NubianBand } from "@/components/nubian-trim";
 import { CATEGORY_META } from "@/lib/format";
@@ -70,16 +71,17 @@ export function Footer() {
           <ul className="mt-5 space-y-3 text-[13px] text-cream/70">
             <li className="flex items-center gap-2">
               <Phone size={13} className="text-gold" />
-              <a href="tel:+201001234567" className="hover:text-gold">
-                +20 100 123 4567
+              <a href={CONTACT_TEL} className="hover:text-gold">
+                {CONTACT_PHONE}
               </a>
             </li>
             <li className="flex items-center gap-2">
               <Mail size={13} className="text-gold" />
-              <a href="mailto:hello@travelwithhorus.com" className="hover:text-gold">
-                hello@travelwithhorus.com
+              <a href={CONTACT_MAILTO} className="min-w-0 wrap-anywhere hover:text-gold">
+                {CONTACT_EMAIL}
               </a>
             </li>
+            <li><a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="hover:text-gold">Instagram</a></li>
           </ul>
           <p className="mt-6 text-[11px] leading-relaxed text-cream/45">
             Replies in under an hour, 8am – 10pm EET.
