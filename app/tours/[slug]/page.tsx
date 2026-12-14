@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Star, Users } from "lucide-react";
 import { BookingWidget } from "@/components/booking-widget";
+import { ItineraryStage } from "@/components/itinerary-stage";
 import { PhotoGallery } from "@/components/photo-gallery";
 import { tomorrowInEgypt } from "@/lib/travel-date";
 import { TourCard } from "@/components/tour-card";
@@ -86,19 +87,7 @@ export default async function TourDetailPage({
               <p className="mt-4 text-[15px] leading-relaxed text-lapis/75">{tour.description}</p>
             </Reveal>
 
-            {tour.itinerary.length > 0 && (
-              <section className="mt-9">
-                <h2 className="font-display text-2xl font-semibold text-lapis">Day-by-day itinerary</h2>
-                <div className="mt-4 divide-y divide-gold/35 border-y border-gold/35">
-                  {tour.itinerary.map(({ day, title, description }) => (
-                    <details key={day} open={day === tour.itinerary[0].day || undefined}>
-                      <summary className="min-h-12 cursor-pointer py-3 font-semibold text-lapis">Day {day} · {title}</summary>
-                      <p className="pb-4 text-sm leading-relaxed text-lapis/85">{description}</p>
-                    </details>
-                  ))}
-                </div>
-              </section>
-            )}
+            <ItineraryStage days={tour.itinerary} />
             {tour.inclusions.length > 0 && (
               <section className="mt-9">
                 <h2 className="font-display text-2xl font-semibold text-lapis">What’s included</h2>

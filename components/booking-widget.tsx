@@ -1,11 +1,10 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { Check, Minus, Plus } from "lucide-react";
+import { useRef, useState, type FormEvent } from "react";
+import { CalendarDays, Check, ChevronDown, Minus, Plus } from "lucide-react";
 import { useCurrency } from "@/components/currency-provider";
 import { calculateJourneyPrice } from "@/lib/journey-price";
 import { formatDate, formatPrice } from "@/lib/format";
-import { addCalendarDays } from "@/lib/travel-date";
 import type { BookingReceipt } from "@/app/api/bookings/route";
 import type { TourView } from "@/lib/tours";
 
@@ -14,6 +13,7 @@ const stepperClass = "grid size-12 shrink-0 place-items-center rounded-full bord
 
 export function BookingWidget({ tour, tomorrowISO }: { tour: TourView; tomorrowISO: string }) {
   const { currency } = useCurrency();
+  const dateInput = useRef<HTMLInputElement>(null);
   const [travelDate, setTravelDate] = useState("");
   const [travelers, setTravelers] = useState(1);
   const [selected, setSelected] = useState<string[]>([]);
@@ -82,19 +82,20 @@ export function BookingWidget({ tour, tomorrowISO }: { tour: TourView; tomorrowI
       <h2 className="font-display text-2xl font-semibold">Book this journey</h2>
       <fieldset disabled={busy} className="mt-5 min-w-0 space-y-5 disabled:opacity-70">
         <section>
-          <label htmlFor="travel-date" className="font-semibold">1. Select your date</label>
-          <input id="travel-date" type="date" required min={tomorrowISO} value={travelDate}
-            onChange={(event) => setTravelDate(event.target.value)} className={inputClass} />
-          <div className="mt-2 flex flex-wrap gap-2">
-            {[0, 2, 7].map((days) => {
-              const date = addCalendarDays(tomorrowISO, days);
-              return (
-                <button key={date} type="button" aria-pressed={date === travelDate} onClick={() => setTravelDate(date)}
-                  className={`min-h-12 rounded-full border px-3 text-xs ${date === travelDate ? "border-gold bg-sand font-semibold" : "border-gold/45"}`}>
-                  {days === 0 ? "Tomorrow" : formatDate(date, { year: undefined, day: "numeric", month: "short" })}
-                </button>
-              );
-            })}
+          <label htmlFor="travel-date" className="font-semibold">1. Pick Your Date</label>
+          <div className="relative mt-2 flex min-h-[52px] items-center gap-2 rounded-md border border-gold bg-cream px-3 focus-within:ring-2 focus-within:ring-gold">
+            <div aria-hidden="true" className="pointer-events-none flex w-full items-center gap-2">
+              <CalendarDays size={19} className="shrink-0 text-terracotta" />
+              <span className="flex-1 text-sm">{travelDate ? formatDate(travelDate) : "Tap to pick your travel date"}</span>
+              <span className="flex shrink-0 items-center gap-1 rounded-full bg-sand px-2 py-1 text-xs font-semibold">Select Date <ChevronDown size={12} /></span>
+            </div>
+            <input ref={dateInput} id="travel-date" type="date" required min={tomorrowISO} value={travelDate}
+              onChange={(event) => setTravelDate(event.target.value)}
+              onClick={() => {
+                dateInput.current?.focus();
+                try { dateInput.current?.showPicker?.(); } catch { /* The native field remains the fallback. */ }
+              }}
+              className="absolute inset-0 size-full cursor-pointer text-base opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:size-full" />
           </div>
         </section>
         <section className="border-t border-gold/35 pt-4">

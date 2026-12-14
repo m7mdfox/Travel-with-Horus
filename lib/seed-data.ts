@@ -13,6 +13,8 @@ const demoTours = [
 const tours = [
   {
     "slug": "classic-nile-cruise-aswan-to-luxor",
+    "priceEgp": 18500,
+    "priceUsd": 370,
     "title": "4-Day Classic Nile Cruise: Aswan to Luxor",
     "category": "nile-cruise",
     "heroImage": "/images/hero-nile.jpg",
@@ -48,6 +50,8 @@ const tours = [
   },
   {
     "slug": "private-dahabia-aswan-to-luxor",
+    "priceEgp": 26000,
+    "priceUsd": 520,
     "title": "4-Day Private Dahabia Sail: Aswan to Luxor",
     "category": "dahabia",
     "heroImage": "/images/dahabiya.jpg",
@@ -83,6 +87,8 @@ const tours = [
   },
   {
     "slug": "soul-of-aswan-nubian-heritage",
+    "priceEgp": 14500,
+    "priceUsd": 290,
     "title": "4-Day Soul of Aswan & Nubian Heritage Immersion",
     "category": "aswan-nuba",
     "heroImage": "/images/nubia.jpg",
@@ -116,6 +122,8 @@ const tours = [
   },
   {
     "slug": "carrying-the-blue-lotus-along-the-nile",
+    "priceEgp": 16000,
+    "priceUsd": 320,
     "title": "Carrying the Blue Lotus Along the Nile",
     "category": "healing-journey",
     "heroImage": "/images/philae.jpg",
@@ -148,6 +156,16 @@ const tours = [
   }
 ];
 
+const abuSimbel = { priceEgp: 4250, priceUsd: 85 };
+const starterExtras: Record<string, { priceEgp: number; priceUsd: number }> = {
+  "Abu Simbel Temple Excursion": abuSimbel,
+  "Abu Simbel Temples Visit": abuSimbel,
+  "Nubian Village Cultural Visit": { priceEgp: 1500, priceUsd: 30 },
+  "Aswan Botanical Garden Boat Trip": { priceEgp: 1000, priceUsd: 20 },
+  "Sunrise Hot Air Balloon over Luxor": { priceEgp: 5500, priceUsd: 110 },
+  "Kayaking on the Nile River": { priceEgp: 1750, priceUsd: 35 },
+};
+
 export async function loadSignatureJourneys(reset = false) {
   return prisma.$transaction(async (tx) => {
     const existing = await tx.tour.count({ where: { archived: false } });
@@ -163,7 +181,7 @@ export async function loadSignatureJourneys(reset = false) {
     }
 
     for (const { itinerary, addOns, ...tour } of tours) {
-      await tx.tour.upsert({
+      const saved = await tx.tour.upsert({
         where: { slug: tour.slug },
         update: { archived: false },
         create: {
@@ -171,8 +189,6 @@ export async function loadSignatureJourneys(reset = false) {
           tagline: "4 days / 3 nights",
           summary: tour.description,
           durationDays: 4,
-          priceEgp: 0,
-          priceUsd: 0,
           maxGroup: 12,
           rating: 0,
           reviewCount: 0,
@@ -181,11 +197,23 @@ export async function loadSignatureJourneys(reset = false) {
           highlights: "[]",
           inclusions: "[]",
           itinerary: JSON.stringify(itinerary),
-          addOns: { create: addOns.map((name) => ({ name, description: "", priceEgp: 0, priceUsd: 0, perPerson: true })) },
+          addOns: { create: addOns.map((name) => ({ name, description: "", ...starterExtras[name], perPerson: true })) },
         },
+        select: { id: true },
       });
+      // Backfill earlier zero-price seeds while retaining manager-set rates.
+      await tx.tour.updateMany({
+        where: { id: saved.id, priceEgp: 0, priceUsd: 0 },
+        data: { priceEgp: tour.priceEgp, priceUsd: tour.priceUsd },
+      });
+      for (const name of addOns) {
+        await tx.addOn.updateMany({
+          where: { tourId: saved.id, name, perPerson: true, priceEgp: 0, priceUsd: 0 },
+          data: starterExtras[name],
+        });
+      }
     }
 
-    return { seeded: true, tours: tours.length, message: "Four signature journeys are ready. Set prices and add departure dates in Tours." };
+    return { seeded: true, tours: tours.length, message: "Four signature journeys are ready with starter rates. Review or edit rates in Tours." };
   }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
 }

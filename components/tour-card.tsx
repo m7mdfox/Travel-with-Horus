@@ -17,8 +17,9 @@ export function TourCard({ tour, index = 0 }: { tour: TourView; index?: number }
       viewport={{ once: true, amount: 0.15 }}
       data-reveal=""
       transition={{ duration: 0.7, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
-      className="group relative isolate flex h-full min-w-0 flex-col overflow-x-hidden border border-gold/50 bg-cream shadow-sm transition-colors hover:border-gold focus-within:border-gold"
+      className="h-full min-w-0"
     >
+      <Link href={`/tours/${tour.slug}`} className="group relative isolate flex h-full min-w-0 cursor-pointer flex-col overflow-hidden border border-gold/50 bg-cream shadow-sm transition hover:border-gold hover:shadow-md active:bg-sand/50 focus-visible:outline-2 focus-visible:outline-gold">
       <div className="relative aspect-[16/10] overflow-hidden sm:aspect-[4/3]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -55,9 +56,7 @@ export function TourCard({ tour, index = 0 }: { tour: TourView; index?: number }
         </div>
 
         <h3 className="font-display text-[21px] leading-tight font-semibold text-lapis transition-colors group-hover:text-terracotta sm:text-[22px]">
-          <Link href={`/tours/${tour.slug}`} className="after:absolute after:inset-0">
-            {tour.title}
-          </Link>
+          {tour.title}
         </h3>
 
         <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-lapis/75">
@@ -80,6 +79,7 @@ export function TourCard({ tour, index = 0 }: { tour: TourView; index?: number }
           </div>
         </div>
       </div>
+      </Link>
     </motion.article>
   );
 }

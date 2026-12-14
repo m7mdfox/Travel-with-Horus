@@ -29,8 +29,8 @@ type AddOnDraft = {
   id?: string;
   name: string;
   description: string;
-  priceEgp: number;
-  priceUsd: number;
+  priceEgp: string;
+  priceUsd: string;
 };
 type DayDraft = { title: string; description: string };
 
@@ -44,8 +44,8 @@ type Draft = {
   heroImage: string;
   gallery: string[];
   durationDays: number;
-  priceEgp: number;
-  priceUsd: number;
+  priceEgp: string;
+  priceUsd: string;
   maxGroup: number;
   featured: boolean;
   highlights: string[];
@@ -65,8 +65,8 @@ const emptyDraft = (heroImage = ""): Draft => ({
   heroImage,
   gallery: [],
   durationDays: 3,
-  priceEgp: 0,
-  priceUsd: 0,
+  priceEgp: "",
+  priceUsd: "",
   maxGroup: 12,
   featured: false,
   highlights: [""],
@@ -87,8 +87,8 @@ function fromTour(tour: AdminTour): Draft {
     heroImage: tour.heroImage,
     gallery: tour.gallery ?? [],
     durationDays: tour.durationDays,
-    priceEgp: tour.priceEgp,
-    priceUsd: tour.priceUsd,
+    priceEgp: tour.priceEgp === 0 ? "" : String(tour.priceEgp),
+    priceUsd: tour.priceUsd === 0 ? "" : String(tour.priceUsd),
     maxGroup: tour.maxGroup,
     featured: tour.featured,
     highlights: tour.highlights.length ? tour.highlights : [""],
@@ -105,8 +105,8 @@ function fromTour(tour: AdminTour): Draft {
       id: addOn.id,
       name: addOn.name,
       description: addOn.description,
-      priceEgp: addOn.priceEgp,
-      priceUsd: addOn.priceUsd,
+      priceEgp: addOn.priceEgp === 0 ? "" : String(addOn.priceEgp),
+      priceUsd: addOn.priceUsd === 0 ? "" : String(addOn.priceUsd),
       perPerson: addOn.perPerson ?? true,
     })),
   };
@@ -511,6 +511,9 @@ export function TourEditor({
 
     const payload = {
       ...draft,
+      priceEgp: Number(draft.priceEgp),
+      priceUsd: Number(draft.priceUsd),
+      addOns: draft.addOns.map((addOn) => ({ ...addOn, priceEgp: Number(addOn.priceEgp), priceUsd: Number(addOn.priceUsd) })),
       highlights: draft.highlights.filter((item) => item.trim()),
       inclusions: draft.inclusions.filter((item) => item.trim()),
       gallery: draft.gallery.filter((item) => item.trim()),
@@ -694,8 +697,10 @@ export function TourEditor({
                     <input
                       type="number"
                       min={0}
+                      inputMode="numeric"
                       value={draft.priceEgp}
-                      onChange={(event) => set("priceEgp", Number(event.target.value))}
+                      placeholder="0"
+                      onChange={(event) => set("priceEgp", event.target.value)}
                       className={inputClass}
                     />
                   </Field>
@@ -703,8 +708,10 @@ export function TourEditor({
                     <input
                       type="number"
                       min={0}
+                      inputMode="numeric"
                       value={draft.priceUsd}
-                      onChange={(event) => set("priceUsd", Number(event.target.value))}
+                      placeholder="0"
+                      onChange={(event) => set("priceUsd", event.target.value)}
                       className={inputClass}
                     />
                   </Field>
@@ -1066,12 +1073,13 @@ export function TourEditor({
                       <input
                         type="number"
                         min={0}
+                        inputMode="numeric"
                         value={addOn.priceEgp}
                         placeholder="0"
                         aria-label="Add-on price in EGP"
                         onChange={(event) => {
                           const next = [...draft.addOns];
-                          next[index] = { ...next[index], priceEgp: Number(event.target.value) };
+                          next[index] = { ...next[index], priceEgp: event.target.value };
                           set("addOns", next);
                         }}
                         className={inputClass}
@@ -1079,12 +1087,13 @@ export function TourEditor({
                       <input
                         type="number"
                         min={0}
+                        inputMode="numeric"
                         value={addOn.priceUsd}
                         placeholder="0"
                         aria-label="Add-on price in USD"
                         onChange={(event) => {
                           const next = [...draft.addOns];
-                          next[index] = { ...next[index], priceUsd: Number(event.target.value) };
+                          next[index] = { ...next[index], priceUsd: event.target.value };
                           set("addOns", next);
                         }}
                         className={inputClass}
@@ -1103,7 +1112,7 @@ export function TourEditor({
                   onClick={() =>
                     set("addOns", [
                       ...draft.addOns,
-                      { name: "", description: "", priceEgp: 0, priceUsd: 0, perPerson: true },
+                      { name: "", description: "", priceEgp: "", priceUsd: "", perPerson: true },
                     ])
                   }
                   className="flex items-center gap-1 text-[9.5px] font-bold tracking-[0.16em] text-terracotta uppercase hover:text-lapis"

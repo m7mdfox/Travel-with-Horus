@@ -17,6 +17,10 @@ type Collection = {
   preview: { title: string; slug: string; days: number } | null;
 };
 
+function collectionHref(item: Collection) {
+  return item.preview ? `/tours/${item.preview.slug}` : `/tours?category=${encodeURIComponent(item.slug)}`;
+}
+
 function Pickup({ slug }: { slug: Collection["slug"] }) {
   const city = slug === "luxor" ? "Luxor" : slug === "dahabia" ? "Aswan or Luxor" : "Aswan";
   return <span className="inline-flex items-center gap-1.5 text-xs"><MapPin size={14} aria-hidden="true" />{city} airport or hotel pickup</span>;
@@ -87,16 +91,17 @@ export function CategoryShowcase({ collections }: { collections: Collection[] })
         <div className="mx-auto max-w-7xl px-5 md:px-12">
           <h2 id="collection-heading" className="mb-6 font-display text-3xl leading-tight font-semibold text-lapis md:mb-9 md:text-5xl">Journeys along the Nile</h2>
           <div className="hidden items-center gap-10 md:grid md:grid-cols-[1.12fr_1fr] lg:gap-16">
-            <div className="relative isolate aspect-[5/4] overflow-hidden rounded-[28px] bg-sand">
+            <Link href={collectionHref(item)} aria-label={item.preview?.title ?? `Explore ${item.label} journeys`}
+              className="group relative isolate block aspect-[5/4] cursor-pointer overflow-hidden rounded-[28px] border border-transparent bg-sand transition hover:border-gold hover:shadow-md active:opacity-90 focus-visible:outline-2 focus-visible:outline-gold">
               {collections.map((collection, index) => (
                 <img key={collection.slug} src={collection.image} alt={active === index ? collection.label : ""} loading="lazy" decoding="async"
-                  className={`absolute inset-0 -z-20 size-full object-cover motion-safe:transition-opacity motion-safe:duration-500 ${index === active ? "opacity-100" : "opacity-0"}`} />
+                  className={`absolute inset-0 -z-20 size-full object-cover motion-safe:transition-[opacity,scale] motion-safe:duration-500 motion-safe:group-hover:scale-105 ${index === active ? "opacity-100" : "opacity-0"}`} />
               ))}
               <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0F2740]/90 via-transparent to-transparent" />
               <div className="absolute inset-x-7 bottom-6 space-y-2 text-cream">
                 <CollectionFacts item={item} /><Pickup slug={item.slug} />
               </div>
-            </div>
+            </Link>
             <div className="min-w-0">
               <div role="group" aria-label="Choose a destination" className="flex flex-wrap gap-x-3 border-b border-gold/35">
                 {collections.map((collection, index) => (
@@ -116,14 +121,17 @@ export function CategoryShowcase({ collections }: { collections: Collection[] })
           </div>
           <div ref={rail} aria-label="Destination journeys" className="no-scrollbar relative flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain md:hidden">
             {collections.map((collection, index) => (
-              <article key={collection.slug} data-index={index} className="relative isolate flex min-h-[27rem] basis-[94%] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-[28px] bg-sand p-5 text-cream">
+              <Link key={collection.slug} data-index={index} href={collectionHref(collection)} className="group relative isolate flex min-h-[27rem] basis-[94%] shrink-0 cursor-pointer snap-start flex-col justify-end overflow-hidden rounded-[28px] border border-transparent bg-sand p-5 text-cream transition hover:border-gold active:opacity-90 focus-visible:outline-2 focus-visible:outline-gold">
                 <img src={collection.image} alt="" loading="lazy" decoding="async" className="absolute inset-0 -z-20 size-full object-cover" />
                 <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0F2740] via-[#0F2740]/70 to-transparent" />
                 <Pickup slug={collection.slug} />
                 <h3 className="mt-3 font-display text-3xl font-bold">{collection.label}</h3>
                 <p className="my-2 text-sm leading-relaxed">{collection.blurb}</p>
-                <CollectionFacts item={collection} /><JourneyLinks item={collection} />
-              </article>
+                <CollectionFacts item={collection} />
+                <span className="mt-3 flex min-h-12 items-center gap-2 border-t border-gold/50 text-sm font-semibold">
+                  {collection.preview?.title ?? `Explore ${collection.label} journeys`} <ArrowUpRight size={16} className="shrink-0" aria-hidden="true" />
+                </span>
+              </Link>
             ))}
           </div>
           <div className="no-scrollbar flex overflow-x-auto md:hidden" role="group" aria-label="Carousel progress">
