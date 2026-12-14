@@ -4,9 +4,20 @@ export function addCalendarDays(isoDate: string, days: number) {
   return date.toISOString().slice(0, 10);
 }
 
+export function todayInEgypt(now = new Date()) {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Africa/Cairo" }).format(now);
+}
+
 export function tomorrowInEgypt(now = new Date()) {
-  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Africa/Cairo" }).format(now);
-  return addCalendarDays(today, 1);
+  return addCalendarDays(todayInEgypt(now), 1);
+}
+
+export function tomorrowLocal(now = new Date()) {
+  const tomorrow = new Date(now.getTime());
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const month = String(tomorrow.getMonth() + 1).padStart(2, "0");
+  const day = String(tomorrow.getDate()).padStart(2, "0");
+  return `${tomorrow.getFullYear()}-${month}-${day}`;
 }
 
 export function isTravelDate(value: string) {

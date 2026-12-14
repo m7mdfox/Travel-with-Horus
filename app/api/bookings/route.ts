@@ -3,9 +3,10 @@ import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { calculateJourneyPrice } from "@/lib/journey-price";
 import { prisma } from "@/lib/prisma";
-import { addCalendarDays, isTravelDate, tomorrowInEgypt } from "@/lib/travel-date";
+import { addCalendarDays, isTravelDate, todayInEgypt } from "@/lib/travel-date";
 
 const REFERENCE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const EARLY_DATE_ERROR = "Please choose a travel date starting from tomorrow or later.";
 
 class HttpError extends Error {
   status: number;
@@ -80,8 +81,8 @@ function validate(body: unknown): BookingInput {
   const departureId = str(raw.departureId) || null;
   const travelDate = str(raw.travelDate);
   if ((!travelDate && !departureId) ||
-      (travelDate && (!isTravelDate(travelDate) || travelDate < tomorrowInEgypt()))) {
-    throw new HttpError(400, "Choose a valid travel date from tomorrow onward.");
+      (travelDate && (!isTravelDate(travelDate) || travelDate <= todayInEgypt()))) {
+    throw new HttpError(400, EARLY_DATE_ERROR);
   }
   let quotedTotals: BookingInput["quotedTotals"] = null;
   if (travelDate || raw.totalEgp !== undefined || raw.totalUsd !== undefined) {
@@ -205,6 +206,9 @@ export async function POST(request: Request) {
         departure = await tx.departure.findUnique({ where: { id: input.departureId! } });
         if (!departure || departure.tourId !== tour.id) {
           throw new HttpError(404, "That departure was not found for this journey.");
+        }
+        if (todayInEgypt(departure.date) <= todayInEgypt()) {
+          throw new HttpError(400, EARLY_DATE_ERROR);
         }
       }
       if (departure.status === "soldout" || departure.seats < input.travelers) {

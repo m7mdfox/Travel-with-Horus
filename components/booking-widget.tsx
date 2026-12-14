@@ -1,25 +1,49 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CalendarDays, Check, ChevronDown, Minus, Plus } from "lucide-react";
 import { useCurrency } from "@/components/currency-provider";
 import { calculateJourneyPrice } from "@/lib/journey-price";
 import { formatDate, formatPrice } from "@/lib/format";
+import { isTravelDate, tomorrowInEgypt, tomorrowLocal } from "@/lib/travel-date";
 import type { BookingReceipt } from "@/app/api/bookings/route";
 import type { TourView } from "@/lib/tours";
 
 const inputClass = "mt-1 block min-h-12 w-full min-w-0 rounded-md border border-gold/55 bg-cream px-3 py-2 text-base text-lapis focus:ring-2 focus:ring-gold";
 const stepperClass = "grid size-12 shrink-0 place-items-center rounded-full border border-gold/70 disabled:opacity-40";
+const dateWarning = "Bookings require at least 1 day advance notice. Please select tomorrow or a later date.";
+
+function earliestBookingDate() {
+  // Respect the guest’s local calendar and the booking desk’s Cairo cutoff.
+  const local = tomorrowLocal();
+  const cairo = tomorrowInEgypt();
+  return local > cairo ? local : cairo;
+}
 
 export function BookingWidget({ tour, tomorrowISO }: { tour: TourView; tomorrowISO: string }) {
   const { currency } = useCurrency();
   const dateInput = useRef<HTMLInputElement>(null);
+  const [tomorrowStr, setTomorrowStr] = useState(tomorrowISO);
   const [travelDate, setTravelDate] = useState("");
+  const [dateError, setDateError] = useState("");
   const [travelers, setTravelers] = useState(1);
   const [selected, setSelected] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [receipt, setReceipt] = useState<BookingReceipt | null>(null);
+  useEffect(() => setTomorrowStr(earliestBookingDate()), []);
+
+  function selectTravelDate(value: string) {
+    const minimum = earliestBookingDate();
+    setTomorrowStr(minimum);
+    if (value && (!isTravelDate(value) || value < minimum)) {
+      setTravelDate("");
+      setDateError(dateWarning);
+      return;
+    }
+    setTravelDate(value);
+    setDateError("");
+  }
   const maxGuests = Math.min(12, tour.maxGroup);
   const addOns = tour.addOns ?? [];
   const extras = addOns.filter(({ id }) => selected.includes(id));
@@ -33,6 +57,14 @@ export function BookingWidget({ tour, tomorrowISO }: { tour: TourView; tomorrowI
   async function book(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
+    const minimum = earliestBookingDate();
+    setTomorrowStr(minimum);
+    if (!isTravelDate(travelDate) || travelDate < minimum) {
+      setTravelDate("");
+      setDateError(dateWarning);
+      dateInput.current?.focus();
+      return;
+    }
     const details = Object.fromEntries(new FormData(event.currentTarget));
     setBusy(true);
     setError("");
@@ -61,7 +93,9 @@ export function BookingWidget({ tour, tomorrowISO }: { tour: TourView; tomorrowI
   if (receipt) return (
     <section className="print-area rounded-xl border border-gold bg-cream p-5 text-lapis" aria-live="polite">
       <h2 className="font-display text-2xl font-semibold">Booking received</h2>
-      <p className="mt-2">Our team will contact you to confirm.</p>
+      <p className="mt-3 rounded-md border border-gold/55 bg-sand/45 p-3 text-sm font-semibold leading-relaxed">
+        Thank you! One of our Travel with Horus team members in Aswan will contact you shortly via WhatsApp or email to finalize your pickup details and confirm your itinerary.
+      </p>
       <p className="mt-3 font-semibold">{receipt.reference}</p>
       <p className="mt-2 text-sm">{receipt.tourTitle} · {receipt.travelers} guests</p>
       {receipt.departureDate && <p className="mt-1 text-sm">{formatDate(receipt.departureDate)}</p>}
@@ -89,14 +123,21 @@ export function BookingWidget({ tour, tomorrowISO }: { tour: TourView; tomorrowI
               <span className="flex-1 text-sm">{travelDate ? formatDate(travelDate) : "Tap to pick your travel date"}</span>
               <span className="flex shrink-0 items-center gap-1 rounded-full bg-sand px-2 py-1 text-xs font-semibold">Select Date <ChevronDown size={12} /></span>
             </div>
-            <input ref={dateInput} id="travel-date" type="date" required min={tomorrowISO} value={travelDate}
-              onChange={(event) => setTravelDate(event.target.value)}
+            <input ref={dateInput} id="travel-date" type="date" required min={tomorrowStr} value={travelDate}
+              aria-invalid={!!dateError} aria-describedby={dateError ? "travel-date-warning" : undefined}
+              onChange={(event) => selectTravelDate(event.target.value)}
+              onInvalid={(event) => {
+                if (event.currentTarget.value) selectTravelDate(event.currentTarget.value);
+                else setDateError(dateWarning);
+              }}
+              onFocus={() => setTomorrowStr(earliestBookingDate())}
               onClick={() => {
                 dateInput.current?.focus();
                 try { dateInput.current?.showPicker?.(); } catch { /* The native field remains the fallback. */ }
               }}
               className="absolute inset-0 size-full cursor-pointer text-base opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:size-full" />
           </div>
+          {dateError && <p id="travel-date-warning" role="alert" className="mt-2 text-sm font-semibold text-terracotta">{dateError}</p>}
         </section>
         <section className="border-t border-gold/35 pt-4">
           <h3 className="font-body font-semibold">2. Number of guests</h3>
