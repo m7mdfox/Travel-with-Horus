@@ -1,5 +1,7 @@
 "use client";
 
+import { calculateJourneyPrice } from "@/lib/journey-price";
+
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -74,13 +76,24 @@ export function BookingWidget({ tour }: { tour: TourView }) {
     [addOns, addOnIds],
   );
 
-  const baseEgp = tour.priceEgp * travelers;
-  const baseUsd = tour.priceUsd * travelers;
-  const extrasEgp = selectedAddOns.reduce((sum, a) => sum + a.priceEgp, 0) * travelers;
-  const extrasUsd = selectedAddOns.reduce((sum, a) => sum + a.priceUsd, 0) * travelers;
-  const totalEgp = baseEgp + extrasEgp;
-  const totalUsd = baseUsd + extrasUsd;
-  const other = currency === "EGP" ? "USD" : "EGP";
+  const { baseEgp, baseUsd, extrasEgp, extrasUsd, totalEgp, totalUsd } = calculateJourneyPrice(tour, selectedAddOns, travelers);
+  const bothPrices = (egp: number, usd: number) => `${formatPrice(egp, usd, "EGP")} / ${formatPrice(egp, usd, "USD")} USD`;
+  const breakdown = (
+    <dl aria-live="polite" className="space-y-2 text-xs">
+      <div className="flex flex-wrap justify-between gap-x-2"><dt>Base Journey Total</dt><dd>{bothPrices(baseEgp, baseUsd)}</dd></div>
+      <div className="flex flex-wrap justify-between gap-x-2"><dt>Selected Optional Add-Ons</dt><dd>{bothPrices(extrasEgp, extrasUsd)}</dd></div>
+      {selectedAddOns.map((addOn) => {
+        const quantity = addOn.perPerson ? travelers : 1;
+        return <div key={addOn.id} className="flex flex-wrap justify-between gap-x-2 pl-2 text-lapis/75">
+          <dt>{addOn.name} × {quantity}</dt>
+          <dd>{bothPrices(addOn.priceEgp * quantity, addOn.priceUsd * quantity)}</dd>
+        </div>;
+      })}
+      <div className="flex flex-wrap justify-between gap-x-2 border-t border-gold/40 pt-2 font-semibold">
+        <dt>Final Total Price</dt><dd>{bothPrices(totalEgp, totalUsd)}</dd>
+      </div>
+    </dl>
+  );
 
   const chooseDeparture = (id: string, seats: number) => {
     setDepartureId(id);
@@ -156,6 +169,15 @@ export function BookingWidget({ tour }: { tour: TourView }) {
         }, ${receipt.travelers} traveller(s). Please confirm my reservation.`,
       )}`
     : "";
+
+  if (tour.priceEgp === 0 && tour.priceUsd === 0) {
+    return (
+      <div className="rounded-sm border border-gold/40 bg-sand/50 p-5">
+        <h2 className="font-display text-lg font-semibold text-lapis">Price on request</h2>
+        <a href="/tailor-made" className="mt-2 inline-flex min-h-11 items-center underline">Request a quote</a>
+      </div>
+    );
+  }
 
   return (
     <div className="rounded-sm border border-gold/40 bg-sand/50">
@@ -446,12 +468,7 @@ export function BookingWidget({ tour }: { tour: TourView }) {
 
                   {step === 2 && (
                     <div>
-                      <h3 className="text-[9px] font-bold tracking-[0.26em] text-lapis/60 uppercase">
-                        Optional add-ons
-                      </h3>
-                      <p className="mt-1.5 text-[11.5px] text-lapis/50">
-                        Priced per traveller, added to both totals.
-                      </p>
+                      <h3 className="text-base font-semibold text-lapis">Optional Excursions &amp; Add-Ons</h3>
                       <div className="mt-3 space-y-2">
                         {addOns.length === 0 && (
                           <p className="rounded-sm border border-lapis/12 bg-cream/60 px-3 py-3 text-[12px] text-lapis/55">
@@ -491,7 +508,7 @@ export function BookingWidget({ tour }: { tour: TourView }) {
                                 </span>
                               </span>
                               <span className="shrink-0 text-right text-[11.5px] font-semibold text-terracotta">
-                                {formatPrice(addOn.priceEgp, addOn.priceUsd, currency)}
+                                + {bothPrices(addOn.priceEgp, addOn.priceUsd)} · {addOn.perPerson ? "per guest" : "per group"}
                               </span>
                             </label>
                           );
@@ -568,6 +585,7 @@ export function BookingWidget({ tour }: { tour: TourView }) {
                             {travelers > 1 ? "s" : ""}
                           </div>
                         )}
+                        <div className="mb-3">{breakdown}</div>
                         <button
                           type="submit"
                           disabled={submitting}
@@ -611,37 +629,7 @@ export function BookingWidget({ tour }: { tour: TourView }) {
               </AnimatePresence>
             </div>
 
-            <div className="mt-5 border-t border-gold/40 pt-4">
-              <dl className="space-y-1.5 text-[11.5px]">
-                <div className="flex justify-between gap-2">
-                  <dt className="text-lapis/55">
-                    {formatPrice(tour.priceEgp, tour.priceUsd, currency)} × {travelers}
-                  </dt>
-                  <dd className="text-lapis/80">{formatPrice(baseEgp, baseUsd, currency)}</dd>
-                </div>
-                {selectedAddOns.map((addOn) => (
-                  <div key={addOn.id} className="flex justify-between gap-2">
-                    <dt className="text-lapis/55">
-                      {addOn.name} × {travelers}
-                    </dt>
-                    <dd className="text-lapis/80">
-                      {formatPrice(addOn.priceEgp * travelers, addOn.priceUsd * travelers, currency)}
-                    </dd>
-                  </div>
-                ))}
-                <div className="flex items-baseline justify-between gap-2 border-t border-gold/30 pt-2">
-                  <dt className="text-[9px] font-bold tracking-[0.22em] text-lapis/60 uppercase">
-                    Total
-                  </dt>
-                  <dd className="font-display text-[21px] font-semibold text-terracotta">
-                    {formatPrice(totalEgp, totalUsd, currency)}
-                  </dd>
-                </div>
-              </dl>
-              <p className="mt-1 text-right text-[10px] text-lapis/40">
-                ≈ {formatPrice(totalEgp, totalUsd, other)}
-              </p>
-            </div>
+            {step !== 3 && <div className="mt-5 border-t border-gold/40 pt-4">{breakdown}</div>}
           </motion.div>
         )}
       </AnimatePresence>

@@ -1,5 +1,5 @@
 import { CategoryShowcase } from "@/components/category-showcase";
-import { destinations } from "@/components/hero";
+import { categoryOptions } from "@/lib/format";
 import { FeaturedJourneys } from "@/components/featured-journeys";
 import { DahabiyaDifference, WhyHorus } from "@/components/why-horus";
 import { TestimonialMarquee } from "@/components/testimonial-marquee";
@@ -10,13 +10,15 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const [tours, reviews] = await Promise.all([getTours(), getReviews()]);
-  const collections = destinations.map((slug) => {
+  const collections = categoryOptions(tours).map((meta) => {
+    const { slug } = meta;
     const journeys = tours.filter((tour) => tour.category === slug);
     const preview = journeys[0];
+    const priced = journeys.filter((tour) => tour.priceEgp > 0 || tour.priceUsd > 0);
     return {
-      slug, count: journeys.length,
-      egp: journeys.length ? Math.min(...journeys.map((tour) => tour.priceEgp)) : 0,
-      usd: journeys.length ? Math.min(...journeys.map((tour) => tour.priceUsd)) : 0,
+      ...meta, count: journeys.length,
+      egp: priced.length ? Math.min(...priced.map((tour) => tour.priceEgp)) : 0,
+      usd: priced.length ? Math.min(...priced.map((tour) => tour.priceUsd)) : 0,
       preview: preview ? { title: preview.title, slug: preview.slug, days: preview.durationDays } : null,
     };
   });

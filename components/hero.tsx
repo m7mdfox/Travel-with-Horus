@@ -1,17 +1,13 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { CATEGORY_META } from "@/lib/format";
-
-export const destinations = ["aswan", "nubia", "luxor", "dahabiya"] as const;
-
-export function Hero({ active, onSelect }: { active: number; onSelect: (index: number) => void }) {
+export function Hero({ destinations, active, onSelect }: { destinations: { slug: string; image: string; label: string }[]; active: number; onSelect: (index: number) => void }) {
   return (
     <section aria-labelledby="nile-headline" className="relative isolate flex min-h-[92svh] flex-col overflow-hidden bg-cream">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/images/hero-nile.jpg" alt="Feluccas sailing at golden hour near Aswan" decoding="async" fetchPriority="high"
         className="hero-photo pointer-events-none absolute inset-0 -z-30 size-full object-cover object-[64%_center]" />
       <div aria-hidden="true" className="hero-preview pointer-events-none absolute inset-0 -z-30">
-        <img key={active} src={CATEGORY_META[destinations[active]].image} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
+        <img key={active} src={destinations[active].image} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
       </div>
       <div aria-hidden="true" className="hero-vignette absolute inset-0 -z-20" />
       <div className="mx-auto flex w-full max-w-7xl flex-1 items-center justify-center px-4 pt-24 pb-16 text-center text-cream md:justify-start md:px-12 md:pt-32 md:pb-24 md:text-left">
@@ -38,12 +34,12 @@ export function Hero({ active, onSelect }: { active: number; onSelect: (index: n
         </div>
       </div>
       <nav aria-label="Preview a destination" className="no-scrollbar mx-auto flex w-full max-w-7xl gap-2 overflow-x-auto px-4 pb-2 md:gap-7 md:px-12">
-        {destinations.map((slug, index) => (
+        {destinations.map(({ slug, label }, index) => (
           <a key={slug} href="#destinations" aria-current={active === index ? "true" : undefined}
             onPointerEnter={(event) => { if (event.pointerType === "mouse") onSelect(index); }}
             onFocus={() => onSelect(index)} onClick={() => onSelect(index)}
             className={`flex min-h-12 shrink-0 flex-1 items-center justify-center gap-1.5 border-t font-display text-sm md:justify-start md:gap-3 md:text-2xl ${active === index ? "border-terracotta text-terracotta" : "border-gold/50 text-lapis"}`}>
-            <span className="font-body text-[10px] italic md:text-sm">0{index + 1}</span>{CATEGORY_META[slug].label}
+            <span className="font-body text-[10px] italic md:text-sm">0{index + 1}</span>{label}
           </a>
         ))}
       </nav>

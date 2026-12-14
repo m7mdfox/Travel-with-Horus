@@ -1,4 +1,7 @@
+import { CATEGORY_META } from "@/lib/format";
+
 export type AdminAddOn = {
+  perPerson: boolean;
   id?: string;
   name: string;
   description: string;
@@ -89,12 +92,7 @@ export const departureStatusMeta: Record<string, { label: string; className: str
   soldout: { label: "Sold out", className: "bg-lapis/25 text-lapis/70" },
 };
 
-export const CATEGORY_LABELS: Record<string, string> = {
-  aswan: "Aswan",
-  nubia: "Nubia",
-  luxor: "Luxor",
-  dahabiya: "Dahabiya",
-};
+export const CATEGORY_LABELS = Object.fromEntries(Object.entries(CATEGORY_META).map(([key, meta]) => [key, meta.label]));
 
 export function shortDate(value: string | null | undefined) {
   if (!value) return "—";

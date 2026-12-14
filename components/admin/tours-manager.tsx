@@ -172,6 +172,7 @@ export function ToursManager({
 
       <TourEditor
         housePhotos={housePhotos}
+        categories={tours.map((tour) => tour.category)}
         open={editorOpen}
         tour={editorTour}
         onClose={() => setEditorOpen(false)}

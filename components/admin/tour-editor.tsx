@@ -17,14 +17,15 @@ import {
   X,
 } from "lucide-react";
 import {
-  CATEGORY_LABELS,
   departureStatusMeta,
   type AdminTour,
 } from "@/components/admin/types";
+import { CATEGORY_META } from "@/lib/format";
 import { INLINE_TOUR_PHOTO_PREFIX } from "@/lib/inline-tour-photo";
 
 type DepartureDraft = { id?: string; date: string; seats: number };
 type AddOnDraft = {
+  perPerson: boolean;
   id?: string;
   name: string;
   description: string;
@@ -57,7 +58,7 @@ type Draft = {
 const emptyDraft = (heroImage = ""): Draft => ({
   slug: "",
   title: "",
-  category: "aswan",
+  category: "nile-cruise",
   tagline: "",
   summary: "",
   description: "",
@@ -106,6 +107,7 @@ function fromTour(tour: AdminTour): Draft {
       description: addOn.description,
       priceEgp: addOn.priceEgp,
       priceUsd: addOn.priceUsd,
+      perPerson: addOn.perPerson ?? true,
     })),
   };
 }
@@ -399,6 +401,7 @@ export function TourEditor({
   open,
   tour,
   housePhotos,
+  categories,
   onClose,
   onSaved,
   onToast,
@@ -406,6 +409,7 @@ export function TourEditor({
   open: boolean;
   tour: AdminTour | null;
   housePhotos: string[];
+  categories: string[];
   onClose: () => void;
   onSaved: (message: string) => void;
   onToast: (message: string) => void;
@@ -414,6 +418,7 @@ export function TourEditor({
   const [failedPhotos, setFailedPhotos] = useState<string[]>([]);
   const defaultPhoto = housePhotos.includes("/images/philae.jpg") ? "/images/philae.jpg" : housePhotos[0];
   const [busy, setBusy] = useState(false);
+  const [addingCategory, setAddingCategory] = useState(false);
   const [heroUploading, setHeroUploading] = useState(false);
   const [galleryUploading, setGalleryUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -468,6 +473,7 @@ export function TourEditor({
   useEffect(() => {
     if (!open) return;
     setDraft(tour ? fromTour(tour) : emptyDraft(defaultPhoto));
+    setAddingCategory(false);
     setError(null);
     document.body.style.overflow = "hidden";
     return () => {
@@ -609,19 +615,23 @@ export function TourEditor({
                 </Field>
 
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <Field label="Category">
-                    <select
-                      value={draft.category}
-                      onChange={(event) => set("category", event.target.value)}
-                      className={inputClass}
-                    >
-                      {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
-                        <option key={value} value={value}>
-                          {label}
-                        </option>
-                      ))}
-                    </select>
-                  </Field>
+                  <div>
+                    <Field label="Category">
+                      <select value={addingCategory ? "" : draft.category} className={inputClass}
+                        onChange={(event) => {
+                          setAddingCategory(event.target.value === "");
+                          set("category", event.target.value);
+                        }}>
+                        {[...new Set([...Object.keys(CATEGORY_META), ...categories, ...(tour ? [tour.category] : [])])].map((value) => (
+                          <option key={value} value={value}>{(Object.hasOwn(CATEGORY_META, value) ? CATEGORY_META[value].label : value)}</option>
+                        ))}
+                        <option value="">+ Add New Category</option>
+                      </select>
+                    </Field>
+                    {addingCategory && <input aria-label="New category name" className={`${inputClass} mt-2`}
+                      placeholder="New category name" maxLength={64} value={draft.category}
+                      onChange={(event) => set("category", event.target.value)} />}
+                  </div>
                   <Field label="URL slug" hint="Leave empty to keep or auto-build it.">
                     <input
                       value={draft.slug}
@@ -1037,7 +1047,8 @@ export function TourEditor({
                         next[index] = { ...next[index], name: event.target.value };
                         set("addOns", next);
                       }}
-                      placeholder="Add-on name"
+                      aria-label="Add-on title"
+                      placeholder="Excursion title"
                       className={`${inputClass} mb-2`}
                     />
                     <input
@@ -1047,7 +1058,8 @@ export function TourEditor({
                         next[index] = { ...next[index], description: event.target.value };
                         set("addOns", next);
                       }}
-                      placeholder="Short description"
+                      aria-label="Add-on note"
+                      placeholder="Short note"
                       className={`${inputClass} mb-2`}
                     />
                     <div className="grid gap-2 sm:grid-cols-2">
@@ -1055,6 +1067,7 @@ export function TourEditor({
                         type="number"
                         min={0}
                         value={addOn.priceEgp}
+                        placeholder="0"
                         aria-label="Add-on price in EGP"
                         onChange={(event) => {
                           const next = [...draft.addOns];
@@ -1067,6 +1080,7 @@ export function TourEditor({
                         type="number"
                         min={0}
                         value={addOn.priceUsd}
+                        placeholder="0"
                         aria-label="Add-on price in USD"
                         onChange={(event) => {
                           const next = [...draft.addOns];
@@ -1076,6 +1090,12 @@ export function TourEditor({
                         className={inputClass}
                       />
                     </div>
+                    <label className="mt-3 flex items-center gap-2 text-sm text-lapis">
+                      <input type="checkbox" checked={addOn.perPerson}
+                        onChange={(event) => set("addOns", draft.addOns.map((entry, itemIndex) =>
+                          itemIndex === index ? { ...entry, perPerson: event.target.checked } : entry))} />
+                      Charge per guest (unchecked charges per group)
+                    </label>
                   </div>
                 ))}
                 <button
@@ -1083,7 +1103,7 @@ export function TourEditor({
                   onClick={() =>
                     set("addOns", [
                       ...draft.addOns,
-                      { name: "", description: "", priceEgp: 0, priceUsd: 0 },
+                      { name: "", description: "", priceEgp: 0, priceUsd: 0, perPerson: true },
                     ])
                   }
                   className="flex items-center gap-1 text-[9.5px] font-bold tracking-[0.16em] text-terracotta uppercase hover:text-lapis"

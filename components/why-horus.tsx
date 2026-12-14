@@ -43,7 +43,7 @@ export function DahabiyaDifference() {
             Sail under canvas with your own crew, stop at quiet riverbanks, and explore
             temples and Nubian villages with the Aswani guides who call this stretch of the Nile home.
           </p>
-          <Link href="/tours?category=dahabiya" className="mt-6 inline-flex min-h-11 items-center gap-2 border-b border-gold font-semibold text-lapis hover:text-terracotta">
+          <Link href="/tours?category=dahabia" className="mt-6 inline-flex min-h-11 items-center gap-2 border-b border-gold font-semibold text-lapis hover:text-terracotta">
             Explore dahabiya cruises <ArrowUpRight size={16} aria-hidden="true" />
           </Link>
         </div>

@@ -33,28 +33,18 @@ export const CATEGORY_META: Record<
   string,
   { label: string; blurb: string; image: string; accent: string }
 > = {
-  aswan: {
-    label: "Aswan",
-    blurb: "Granite islands, Nubian sunsets and temples that float on the Nile.",
-    image: "/images/philae.jpg",
-    accent: "#C85A32",
-  },
-  nubia: {
-    label: "Nubia",
-    blurb: "Painted villages, warm welcomes and desert silence older than kings.",
-    image: "/images/nubia.jpg",
-    accent: "#D4A03E",
-  },
-  luxor: {
-    label: "Luxor",
-    blurb: "The world's greatest open-air museum, from Karnak to the Valley of the Kings.",
-    image: "/images/luxor.jpg",
-    accent: "#1E4D7B",
-  },
-  dahabiya: {
-    label: "Dahabiya",
-    blurb: "Private lateen-sail cruises, slow days and candlelit dinners on deck.",
-    image: "/images/dahabiya.jpg",
-    accent: "#C85A32",
-  },
+  "nile-cruise": { label: "Nile Cruise", image: "/images/hero-nile.jpg", blurb: "Sail between Aswan and Luxor, stopping at temples along the Nile.", accent: "#1E4D7B" },
+  dahabia: { label: "Dahabia", image: "/images/dahabiya.jpg", blurb: "Sail slowly with a private crew aboard a traditional dahabia.", accent: "#C85A32" },
+  "aswan-nuba": { label: "Aswan-Nuba", image: "/images/nubia.jpg", blurb: "Explore Aswan’s granite islands, village life, and Nubian heritage.", accent: "#D4A03E" },
+  "healing-journey": { label: "Healing Journey", image: "/images/philae.jpg", blurb: "Spend unhurried days with local hosts on the islands of the Nile.", accent: "#1E4D7B" },
 };
+
+export function categoryOptions(tours: { category: string; heroImage: string; summary: string }[]) {
+  const options = new Map(Object.entries(CATEGORY_META));
+  for (const tour of tours) {
+    if (!options.has(tour.category)) options.set(tour.category, {
+      label: tour.category, image: tour.heroImage, blurb: tour.summary, accent: "#D4A03E",
+    });
+  }
+  return Array.from(options, ([slug, meta]) => ({ slug, ...meta }));
+}

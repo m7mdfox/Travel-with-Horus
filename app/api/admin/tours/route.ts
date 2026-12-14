@@ -26,6 +26,7 @@ export async function GET() {
 
   const [tours, activeCounts] = await Promise.all([
     prisma.tour.findMany({
+      where: { archived: false },
       orderBy: [{ featured: "desc" }, { createdAt: "asc" }],
       include: {
         departures: { orderBy: { date: "asc" }, include: { _count: { select: { bookings: true } } } },
@@ -78,6 +79,7 @@ export async function GET() {
         description: addOn.description,
         priceEgp: addOn.priceEgp,
         priceUsd: addOn.priceUsd,
+        perPerson: addOn.perPerson,
       })),
     })),
   });

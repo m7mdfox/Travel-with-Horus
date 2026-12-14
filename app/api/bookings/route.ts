@@ -1,5 +1,6 @@
 import { randomInt } from "node:crypto";
 import { NextResponse } from "next/server";
+import { calculateJourneyPrice } from "@/lib/journey-price";
 import { prisma } from "@/lib/prisma";
 
 const REFERENCE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -143,7 +144,11 @@ export async function POST(request: Request) {
         where: { id: input.tourId },
         include: { addOns: true },
       });
-      if (!tour) throw new HttpError(404, "This journey no longer exists.");
+      if (!tour || tour.archived) throw new HttpError(404, "This journey no longer exists.");
+
+      if (tour.priceEgp === 0 && tour.priceUsd === 0) {
+        throw new HttpError(400, "Contact us for a quote before booking this journey.");
+      }
 
       if (input.travelers > tour.maxGroup) {
         throw new HttpError(400, `This journey accepts a maximum of ${tour.maxGroup} travellers.`);
@@ -181,10 +186,7 @@ export async function POST(request: Request) {
         departureDate = departure.date;
       }
 
-      const addOnTotalEgp = selectedAddOns.reduce((sum, addOn) => sum + addOn.priceEgp, 0);
-      const addOnTotalUsd = selectedAddOns.reduce((sum, addOn) => sum + addOn.priceUsd, 0);
-      const totalEgp = (tour.priceEgp + addOnTotalEgp) * input.travelers;
-      const totalUsd = (tour.priceUsd + addOnTotalUsd) * input.travelers;
+      const { totalEgp, totalUsd } = calculateJourneyPrice(tour, selectedAddOns, input.travelers);
 
       // Human-readable, unique reference: TWH-YYYY-XXXX
       const year = new Date().getFullYear();
@@ -214,6 +216,7 @@ export async function POST(request: Request) {
               name: addOn.name,
               priceEgp: addOn.priceEgp,
               priceUsd: addOn.priceUsd,
+              perPerson: addOn.perPerson,
             })),
           ),
           totalEgp,

@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { CalendarDays, Search, SlidersHorizontal, X } from "lucide-react";
 import { TourCard } from "@/components/tour-card";
 import { NubianBand } from "@/components/nubian-trim";
-import { CATEGORY_META, DEPARTURE_LABELS } from "@/lib/format";
+import { categoryOptions, DEPARTURE_LABELS } from "@/lib/format";
 import type { TourView } from "@/lib/tours";
 import { matchesTourDuration, tourDurationOptions } from "@/lib/tour-duration";
 
@@ -88,7 +88,8 @@ export function ToursExplorer({ tours, initial }: { tours: TourView[]; initial: 
     return sorted;
   }, [tours, state]);
 
-  const meta = state.category !== "all" ? CATEGORY_META[state.category] : null;
+  const categories = categoryOptions(tours);
+  const meta = categories.find(({ slug }) => slug === state.category);
   const filteredCount =
     (state.category !== "all" ? 1 : 0) +
     (state.duration !== "all" ? 1 : 0) +
@@ -237,14 +238,14 @@ export function ToursExplorer({ tours, initial }: { tours: TourView[]; initial: 
               >
                 All Journeys
               </button>
-              {Object.entries(CATEGORY_META).map(([slug, category]) => (
+              {categories.map(({ slug, label }) => (
                 <button
                   key={slug}
                   type="button"
                   onClick={() => update({ category: slug })}
                   className={chip(state.category === slug)}
                 >
-                  {category.label}
+                  {label}
                 </button>
               ))}
 

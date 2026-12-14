@@ -118,9 +118,10 @@ export function AdminDashboard({ housePhotos }: { housePhotos: string[] }) {
   };
 
   const seedStarterTours = async () => {
+    if (!window.confirm("Archive the old demo tours and load four signature journeys? Existing bookings and custom tours are preserved.")) return;
     setSeeding(true);
     try {
-      const response = await fetch("/api/admin/seed", { method: "POST" });
+      const response = await fetch("/api/admin/seed", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reset: true }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not seed the database.");
       setToast(data.message || "Starter tours added.");
@@ -219,14 +220,14 @@ export function AdminDashboard({ housePhotos }: { housePhotos: string[] }) {
           </div>
         ) : (
           <>
-            {tours.length === 0 && (
+            {
               <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-gold/40 bg-sand/45 px-5 py-4">
                 <div>
                   <p className="text-[11px] font-bold tracking-[0.2em] text-terracotta uppercase">
-                    Empty database
+                    Catalog setup
                   </p>
                   <p className="mt-1 text-[13px] text-lapis/65">
-                    No tours found. Seed the starter tours to populate the live database.
+                    Archive the old demo tours and load four signature journeys.
                   </p>
                 </div>
                 <button
@@ -240,10 +241,10 @@ export function AdminDashboard({ housePhotos }: { housePhotos: string[] }) {
                   ) : (
                     <Database size={14} />
                   )}
-                  Seed Starter Tours
+                  Reset & Load 4 Signature Journeys
                 </button>
               </div>
-            )}
+            }
             {/* KPI strip */}
             <div className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <article className="relative overflow-hidden rounded-sm border border-gold/40 bg-sand/45 p-5">

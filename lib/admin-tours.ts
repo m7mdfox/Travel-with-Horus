@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { INLINE_TOUR_PHOTO_MAX, INLINE_TOUR_PHOTO_PREFIX } from "@/lib/inline-tour-photo";
 
-export const TOUR_CATEGORIES = ["aswan", "nubia", "luxor", "dahabiya"] as const;
+import { CATEGORY_META } from "@/lib/format";
 
 export class AdminError extends Error {
   status: number;
@@ -99,6 +99,7 @@ function tourPhoto(value: string) {
 
 export type DepartureInput = { id?: string; date: string; seats: number };
 export type AddOnInput = {
+  perPerson: boolean;
   id?: string;
   name: string;
   description: string;
@@ -135,10 +136,13 @@ export function parseTourInput(body: unknown): TourInput {
   const title = text(raw.title, 140);
   if (title.length < 3) throw new AdminError(400, "Give the tour a title of at least 3 characters.");
 
-  const category = text(raw.category, 20).toLowerCase();
-  if (!TOUR_CATEGORIES.includes(category as (typeof TOUR_CATEGORIES)[number])) {
-    throw new AdminError(400, "Category must be aswan, nubia, luxor or dahabiya.");
+  const enteredCategory = typeof raw.category === "string" ? raw.category.trim().replace(/\s+/g, " ") : "";
+  if (!enteredCategory || enteredCategory.length > 64 || enteredCategory.toLowerCase() === "all") {
+    throw new AdminError(400, "Enter a category name of up to 64 characters. “All” is reserved.");
   }
+  const category = Object.entries(CATEGORY_META).find(([key, meta]) =>
+    [key, meta.label.toLowerCase()].includes(enteredCategory.toLowerCase()),
+  )?.[0] ?? enteredCategory;
 
   const priceEgp = numberValue(raw.priceEgp, -1);
   const priceUsd = numberValue(raw.priceUsd, -1);
@@ -192,6 +196,7 @@ export function parseTourInput(body: unknown): TourInput {
         description: text(entry.description, 400),
         priceEgp: Math.max(0, numberValue(entry.priceEgp, 0)),
         priceUsd: Math.max(0, numberValue(entry.priceUsd, 0)),
+        perPerson: entry.perPerson !== false,
       });
     }
   }
@@ -288,6 +293,7 @@ export async function saveTourEdit(tourId: string, input: TourInput) {
           description: addOn.description,
           priceEgp: addOn.priceEgp,
           priceUsd: addOn.priceUsd,
+          perPerson: addOn.perPerson,
         })),
       });
     }

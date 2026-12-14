@@ -1,16 +1,17 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
-import { seedDatabaseIfEmpty } from "@/lib/seed-data";
+import { loadSignatureJourneys } from "@/lib/seed-data";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-export async function POST() {
+export async function POST(request: Request) {
   const denied = await requireAdmin();
   if (denied) return denied;
 
   try {
-    const result = await seedDatabaseIfEmpty();
+    const payload = await request.json().catch(() => null);
+    const result = await loadSignatureJourneys(payload?.reset === true);
     return NextResponse.json(result, { status: 200 });
   } catch (error) {
     console.error("POST /api/admin/seed failed", error);

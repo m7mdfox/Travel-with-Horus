@@ -28,6 +28,7 @@ model Tour {
   itinerary   String
   inclusions  String
   featured    Boolean  @default(false)
+  archived    Boolean  @default(false)
   createdAt   DateTime @default(now())
 
   departures Departure[]
@@ -54,6 +55,7 @@ model AddOn {
   description String
   priceEgp    Int
   priceUsd    Int
+  perPerson   Boolean @default(true)
   tour        Tour    @relation(fields: [tourId], references: [id], onDelete: Cascade)
 
   @@index([tourId])

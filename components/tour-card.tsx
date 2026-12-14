@@ -47,8 +47,12 @@ export function TourCard({ tour, index = 0 }: { tour: TourView; index?: number }
       </div>
 
       <div className="relative -mt-7 mr-4 self-end border border-gold bg-lapis px-4 py-2 text-cream shadow-md">
-        <span className="block text-[10px] text-sand">From / person</span>
-        <Price egp={tour.priceEgp} usd={tour.priceUsd} className="font-display text-lg font-semibold" />
+        {tour.priceEgp || tour.priceUsd ? (
+          <>
+            <span className="block text-[10px] text-sand">From / person</span>
+            <Price egp={tour.priceEgp} usd={tour.priceUsd} className="font-display text-lg font-semibold" />
+          </>
+        ) : <span className="text-sm font-semibold">Price on request</span>}
       </div>
 
       <div className="flex flex-1 flex-col p-5 sm:p-6">

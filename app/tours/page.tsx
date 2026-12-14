@@ -1,6 +1,6 @@
 import { ToursExplorer, type ExplorerState } from "@/components/tours-explorer";
 import { getTours } from "@/lib/tours";
-import { CATEGORY_META } from "@/lib/format";
+import { categoryOptions } from "@/lib/format";
 import { isTourDuration } from "@/lib/tour-duration";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +21,7 @@ export default async function ToursPage({ searchParams }: { searchParams: Search
 
   const initial: ExplorerState = {
     category:
-      params.category && Object.hasOwn(CATEGORY_META, params.category) ? params.category : "all",
+      params.category && categoryOptions(tours).some(({ slug }) => slug === params.category) ? params.category : "all",
     duration: params.duration && isTourDuration(params.duration) ? params.duration : "all",
     date: params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date) ? params.date : "",
     q: typeof params.q === "string" ? params.q.slice(0, 80) : "",

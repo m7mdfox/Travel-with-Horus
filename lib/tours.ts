@@ -26,7 +26,7 @@ export type TourView = {
   itinerary: { day: number; title: string; description: string }[];
   departures: { id: string; date: string; status: string; seats: number }[];
   nextDeparture?: { id: string; date: string; status: string; seats: number };
-  addOns?: { id: string; name: string; description: string; priceEgp: number; priceUsd: number }[];
+  addOns?: { id: string; name: string; description: string; priceEgp: number; priceUsd: number; perPerson: boolean }[];
 };
 
 function parseArray<T>(value: string): T[] {
@@ -40,7 +40,7 @@ function parseArray<T>(value: string): T[] {
 
 export function toTourView(
   tour: TourWithDepartures & {
-    addOns?: { id: string; name: string; description: string; priceEgp: number; priceUsd: number }[];
+    addOns?: { id: string; name: string; description: string; priceEgp: number; priceUsd: number; perPerson: boolean }[];
   },
 ): TourView {
   const departures = [...tour.departures]
@@ -84,6 +84,7 @@ const tourInclude = { departures: true } as const;
 export async function getTours(): Promise<TourView[]> {
   try {
     const tours = await prisma.tour.findMany({
+      where: { archived: false },
       include: tourInclude,
       orderBy: [{ featured: "desc" }, { priceEgp: "asc" }],
     });
@@ -108,7 +109,7 @@ export async function getTourBySlug(slug: string): Promise<TourView | null> {
       where: { slug },
       include: { departures: true, addOns: true },
     });
-    return tour ? toTourView(tour) : null;
+    return tour && !tour.archived ? toTourView(tour) : null;
   } catch {
     return null;
   }

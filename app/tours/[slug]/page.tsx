@@ -46,7 +46,7 @@ export default async function TourDetailPage({
 
           <div className="mt-6 flex flex-wrap items-center gap-2 text-[9px] font-bold tracking-[0.26em] uppercase">
             <Link
-              href={`/tours?category=${tour.category}`}
+              href={`/tours?category=${encodeURIComponent(tour.category)}`}
               className="rounded-full border border-gold/50 px-3 py-1 text-gold transition-colors hover:bg-gold/10"
             >
               {meta?.label ?? tour.category}
