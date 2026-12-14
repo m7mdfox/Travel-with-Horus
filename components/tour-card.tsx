@@ -2,23 +2,13 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowUpRight, CalendarDays, Star, Users } from "lucide-react";
+import { ArrowUpRight, Star, Users } from "lucide-react";
 import { Price } from "@/components/currency-provider";
-import { CATEGORY_META, DEPARTURE_LABELS, formatDateShort } from "@/lib/format";
+import { CATEGORY_META } from "@/lib/format";
 import type { TourView } from "@/lib/tours";
-
-const statusStyles: Record<string, string> = {
-  available: "bg-lapis text-cream",
-  limited: "bg-gold text-lapis",
-  soldout: "bg-lapis/40 text-cream/90",
-};
 
 export function TourCard({ tour, index = 0 }: { tour: TourView; index?: number }) {
   const meta = CATEGORY_META[tour.category];
-  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Africa/Cairo" }).format(new Date());
-  const departure = tour.departures.find((item) =>
-    item.date.slice(0, 10) >= today && item.status !== "soldout" && item.seats > 0,
-  );
 
   return (
     <motion.article
@@ -83,13 +73,6 @@ export function TourCard({ tour, index = 0 }: { tour: TourView; index?: number }
                   ? `${tour.rating.toFixed(1)} · ${tour.reviewCount} ${tour.reviewCount === 1 ? "review" : "reviews"}`
                   : "No reviews yet"}
               </span>
-              {departure && (
-                <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 ${statusStyles[departure.status] ?? "bg-lapis text-cream"}`}>
-                  <CalendarDays size={12} aria-hidden="true" />
-                  Next <time dateTime={departure.date}>{formatDateShort(departure.date)}</time>
-                  {departure.status === "limited" && ` · ${DEPARTURE_LABELS.limited}`}
-                </span>
-              )}
             </div>
             <span className="grid size-11 shrink-0 place-items-center rounded-full border border-gold/50 text-lapis transition-colors group-hover:bg-lapis group-hover:text-cream">
               <ArrowUpRight size={16} aria-hidden="true" />

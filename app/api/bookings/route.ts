@@ -1,7 +1,9 @@
 import { randomInt } from "node:crypto";
+import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { calculateJourneyPrice } from "@/lib/journey-price";
 import { prisma } from "@/lib/prisma";
+import { addCalendarDays, isTravelDate, tomorrowInEgypt } from "@/lib/travel-date";
 
 const REFERENCE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
@@ -15,6 +17,9 @@ class HttpError extends Error {
 
 type BookingInput = {
   tourId: string;
+  tourSlug: string;
+  travelDate: string;
+  quotedTotals: { egp: number; usd: number } | null;
   departureId?: string | null;
   fullName: string;
   email: string;
@@ -69,9 +74,24 @@ function validate(body: unknown): BookingInput {
 
   const str = (value: unknown) => (typeof value === "string" ? value.trim() : "");
   const tourId = str(raw.tourId);
-  if (!tourId) throw new HttpError(400, "A tour is required.");
+  const tourSlug = str(raw.tourSlug);
+  if (!tourId && !tourSlug) throw new HttpError(400, "A tour is required.");
 
   const departureId = str(raw.departureId) || null;
+  const travelDate = str(raw.travelDate);
+  if ((!travelDate && !departureId) ||
+      (travelDate && (!isTravelDate(travelDate) || travelDate < tomorrowInEgypt()))) {
+    throw new HttpError(400, "Choose a valid travel date from tomorrow onward.");
+  }
+  let quotedTotals: BookingInput["quotedTotals"] = null;
+  if (travelDate || raw.totalEgp !== undefined || raw.totalUsd !== undefined) {
+    if (typeof raw.totalEgp !== "number" || typeof raw.totalUsd !== "number" ||
+        !Number.isSafeInteger(raw.totalEgp) || !Number.isSafeInteger(raw.totalUsd) ||
+        raw.totalEgp < 0 || raw.totalUsd < 0) {
+      throw new HttpError(400, "Provide the quoted totals in EGP and USD.");
+    }
+    quotedTotals = { egp: raw.totalEgp, usd: raw.totalUsd };
+  }
 
   const fullName = str(raw.fullName);
   if (fullName.length < 2 || fullName.length > 100) {
@@ -89,8 +109,8 @@ function validate(body: unknown): BookingInput {
   }
 
   const travelers = Number(raw.travelers);
-  if (!Number.isInteger(travelers) || travelers < 1 || travelers > 40) {
-    throw new HttpError(400, "Travelers must be a whole number of 1 or more.");
+  if (!Number.isInteger(travelers) || travelers < 1 || travelers > (travelDate ? 12 : 40)) {
+    throw new HttpError(400, travelDate ? "Choose between 1 and 12 guests." : "Choose between 1 and 40 guests.");
   }
 
   const addOnIds = Array.isArray(raw.addOnIds)
@@ -100,7 +120,7 @@ function validate(body: unknown): BookingInput {
         ),
       )
     : [];
-  if (addOnIds.length > 10) throw new HttpError(400, "Too many add-ons selected.");
+  if (addOnIds.length > 20) throw new HttpError(400, "Too many add-ons selected.");
 
   const currency = raw.currency === "USD" ? "USD" : raw.currency === "EGP" ? "EGP" : null;
   if (!currency) throw new HttpError(400, 'Currency must be "EGP" or "USD".');
@@ -109,6 +129,9 @@ function validate(body: unknown): BookingInput {
 
   return {
     tourId,
+    tourSlug,
+    travelDate,
+    quotedTotals,
     departureId,
     fullName,
     email,
@@ -139,9 +162,9 @@ export async function POST(request: Request) {
   }
 
   try {
-    const booking = await prisma.$transaction(async (tx) => {
+    const reserve = () => prisma.$transaction(async (tx) => {
       const tour = await tx.tour.findUnique({
-        where: { id: input.tourId },
+        where: input.tourId ? { id: input.tourId } : { slug: input.tourSlug },
         include: { addOns: true },
       });
       if (!tour || tour.archived) throw new HttpError(404, "This journey no longer exists.");
@@ -159,34 +182,39 @@ export async function POST(request: Request) {
         throw new HttpError(400, "One or more add-ons are not available for this journey.");
       }
 
-      let departureId: string | null = null;
-      let departureDate: Date | null = null;
+      const { totalEgp, totalUsd } = calculateJourneyPrice(tour, selectedAddOns, input.travelers);
+      if (input.quotedTotals && (input.quotedTotals.egp !== totalEgp || input.quotedTotals.usd !== totalUsd)) {
+        throw new HttpError(409, "The price changed. Refresh the page and review the updated total.");
+      }
 
-      if (input.departureId) {
-        const departure = await tx.departure.findUnique({
-          where: { id: input.departureId },
+      let departure;
+      if (input.travelDate) {
+        departure = await tx.departure.findFirst({
+          where: {
+            tourId: tour.id,
+            date: {
+              gte: new Date(`${input.travelDate}T00:00:00.000Z`),
+              lt: new Date(`${addCalendarDays(input.travelDate, 1)}T00:00:00.000Z`),
+            },
+          },
+          orderBy: [{ date: "asc" }, { id: "asc" }],
+        }) ?? await tx.departure.create({
+          data: { tourId: tour.id, date: new Date(`${input.travelDate}T12:00:00.000Z`), seats: 12, status: "available" },
         });
+      } else {
+        departure = await tx.departure.findUnique({ where: { id: input.departureId! } });
         if (!departure || departure.tourId !== tour.id) {
           throw new HttpError(404, "That departure was not found for this journey.");
         }
-        if (departure.status === "soldout" || departure.seats < input.travelers) {
-          throw new HttpError(409, "Not enough seats remain on that departure.");
-        }
-
-        const seats = departure.seats - input.travelers;
-        await tx.departure.update({
-          where: { id: departure.id },
-          data: {
-            seats,
-            status: seats === 0 ? "soldout" : seats <= 4 ? "limited" : "available",
-          },
-        });
-
-        departureId = departure.id;
-        departureDate = departure.date;
       }
-
-      const { totalEgp, totalUsd } = calculateJourneyPrice(tour, selectedAddOns, input.travelers);
+      if (departure.status === "soldout" || departure.seats < input.travelers) {
+        throw new HttpError(409, "There aren’t enough seats on that date. Choose another date or fewer guests.");
+      }
+      const seats = departure.seats - input.travelers;
+      await tx.departure.update({
+        where: { id: departure.id },
+        data: { seats, status: seats === 0 ? "soldout" : seats <= 4 ? "limited" : "available" },
+      });
 
       // Human-readable, unique reference: TWH-YYYY-XXXX
       const year = new Date().getFullYear();
@@ -205,7 +233,7 @@ export async function POST(request: Request) {
         data: {
           reference,
           tourId: tour.id,
-          departureId,
+          departureId: departure.id,
           fullName: input.fullName,
           email: input.email,
           phone: input.phone,
@@ -230,9 +258,21 @@ export async function POST(request: Request) {
         ...created,
         tourTitle: tour.title,
         tourSlug: tour.slug,
-        departureDate,
+        departureDate: departure.date,
       };
-    });
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+
+    // Retry write conflicts so concurrent requests for an empty date share one departure.
+    let booking: Awaited<ReturnType<typeof reserve>> | undefined;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      try {
+        booking = await reserve();
+        break;
+      } catch (error) {
+        if (!(error instanceof Prisma.PrismaClientKnownRequestError) || !["P2034", "P2002"].includes(error.code)) throw error;
+      }
+    }
+    if (!booking) throw new HttpError(409, "Availability just changed. Please try again.");
 
     const receipt: BookingReceipt = {
       id: booking.id,
