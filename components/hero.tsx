@@ -27,9 +27,6 @@ export function Hero({ destinations, active, onSelect }: { destinations: { slug:
             <Link href="/tours" className="inline-flex min-h-[50px] items-center gap-1.5 rounded-full bg-terracotta px-3 text-[13px] font-bold text-cream hover:bg-lapis md:px-6">
               Explore Journeys <ArrowRight size={15} aria-hidden="true" />
             </Link>
-            <Link href="/tailor-made" className="inline-flex min-h-[50px] items-center rounded-full border border-gold bg-lapis/40 px-3 text-[13px] font-bold text-cream hover:bg-lapis/70 md:px-6">
-              Design a Private Charter
-            </Link>
           </div>
         </div>
       </div>

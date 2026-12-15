@@ -112,7 +112,7 @@ export function BookingWidget({ tour, tomorrowISO }: { tour: TourView; tomorrowI
   if (tour.priceEgp === 0 && tour.priceUsd === 0) return (
     <section className="rounded-xl border border-gold/65 bg-cream p-5">
       <h2 className="font-display text-xl font-semibold">Price on request</h2>
-      <a href="/tailor-made" className="mt-2 inline-flex min-h-12 items-center underline">Request a quote</a>
+      <a href="/#contact" className="mt-2 inline-flex min-h-12 items-center underline">Request a quote</a>
     </section>
   );
 

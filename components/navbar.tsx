@@ -13,7 +13,6 @@ const links = [
   { label: "Home", href: "/" },
   { label: "Tours", href: "/tours" },
   { label: "Dahabiya", href: "/tours?category=dahabia" },
-  { label: "Custom Trip", href: "/tailor-made" },
   { label: "About Aswan", href: "/#about" },
   { label: "Contact", href: "/#contact" },
 ];
