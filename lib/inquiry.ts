@@ -4,7 +4,7 @@ export type Interest = (typeof INTERESTS)[number];
 export const ACCOMMODATION_TIERS = ["guesthouse", "boutique", "luxury"] as const;
 export type AccommodationTier = (typeof ACCOMMODATION_TIERS)[number];
 
-export const INQUIRY_STATUSES = ["new", "contacted", "quoted", "confirmed", "closed"] as const;
+export const INQUIRY_STATUSES = ["new", "contacted", "quoted", "confirmed", "completed", "cancelled", "closed"] as const;
 export type InquiryStatus = (typeof INQUIRY_STATUSES)[number];
 
 export const INTEREST_META: Record<
@@ -56,9 +56,11 @@ export const ACCOMMODATION_META: Record<
 };
 
 export const INQUIRY_STATUS_META: Record<string, { label: string; className: string }> = {
-  new: { label: "New lead", className: "border-gold/60 bg-gold/20 text-[#8a6413]" },
+  new: { label: "Waiting for Confirmation", className: "border-gold/60 bg-gold/20 text-[#8a6413]" },
   contacted: { label: "Contacted", className: "border-lapis bg-lapis text-cream" },
   quoted: { label: "Proposal sent", className: "border-[#8a6fb0] bg-[#8a6fb0] text-cream" },
-  confirmed: { label: "Booked", className: "border-[#2f7d62] bg-[#2f7d62] text-cream" },
+  confirmed: { label: "Confirmed", className: "border-lapis bg-lapis text-cream" },
+  completed: { label: "Completed", className: "border-green-700 bg-green-100 text-green-900" },
+  cancelled: { label: "Cancelled", className: "border-lapis/20 bg-lapis/10 text-lapis" },
   closed: { label: "Closed", className: "border-lapis/20 bg-lapis/10 text-lapis/55" },
 };

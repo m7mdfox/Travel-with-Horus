@@ -80,7 +80,7 @@ export type AdminInquiry = {
 export const BOOKING_STATUSES = ["pending", "confirmed", "completed", "cancelled"] as const;
 
 export const bookingStatusMeta: Record<string, { label: string; className: string }> = {
-  pending: { label: "Pending", className: "border-gold/60 bg-gold/20 text-[#8a6413]" },
+  pending: { label: "Waiting for Confirmation", className: "border-gold/60 bg-gold/20 text-[#8a6413]" },
   confirmed: { label: "Confirmed", className: "border-lapis bg-lapis text-cream" },
   completed: { label: "Completed", className: "border-[#2f7d62] bg-[#2f7d62] text-cream" },
   cancelled: { label: "Cancelled", className: "border-lapis/20 bg-lapis/10 text-lapis/55" },

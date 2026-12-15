@@ -361,7 +361,7 @@ function ImageUpload({
               type="button"
               onClick={() => inputRef.current?.click()}
               disabled={busy || disabled}
-              className="flex items-center gap-1.5 rounded-sm bg-terracotta px-3 py-1.5 text-[9px] font-bold tracking-[0.14em] text-cream uppercase transition-colors hover:bg-lapis disabled:opacity-60"
+              className="flex min-h-12 items-center gap-1.5 rounded-md bg-terracotta px-4 py-2 text-[11px] font-bold tracking-[0.14em] text-cream uppercase transition-colors hover:bg-lapis disabled:opacity-60"
             >
               {busy ? <Loader2 size={11} className="animate-spin" /> : <UploadCloud size={11} />}
               {preparing ? "Compressing photo…" : progress !== null ? `Uploading ${progress}%` : label}
@@ -419,6 +419,7 @@ export function TourEditor({
   const defaultPhoto = housePhotos.includes("/images/philae.jpg") ? "/images/philae.jpg" : housePhotos[0];
   const [busy, setBusy] = useState(false);
   const [addingCategory, setAddingCategory] = useState(false);
+  const [galleryLink, setGalleryLink] = useState("");
   const [heroUploading, setHeroUploading] = useState(false);
   const [galleryUploading, setGalleryUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -474,6 +475,7 @@ export function TourEditor({
     if (!open) return;
     setDraft(tour ? fromTour(tour) : emptyDraft(defaultPhoto));
     setAddingCategory(false);
+    setGalleryLink("");
     setError(null);
     document.body.style.overflow = "hidden";
     return () => {
@@ -595,7 +597,7 @@ export function TourEditor({
                   className="hidden min-h-11 items-center gap-1.5 rounded-sm bg-terracotta px-4 text-xs font-bold text-cream transition-colors hover:bg-lapis disabled:opacity-60 sm:flex"
                 >
                   {busy ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
-                  {editing ? "Save changes" : "Create tour"}
+                  Save Tour
                 </button>
               </div>
             </header>
@@ -607,7 +609,7 @@ export function TourEditor({
                 </p>
               )}
 
-              <Section title="Basic information">
+              <Section title="1. Tour Name, Category & Base Price" caption="Give the tour a name guests will recognise, then set the price for one guest in each currency.">
                 <Field label="Title">
                   <input
                     value={draft.title}
@@ -635,14 +637,17 @@ export function TourEditor({
                       placeholder="New category name" maxLength={64} value={draft.category}
                       onChange={(event) => set("category", event.target.value)} />}
                   </div>
-                  <Field label="URL slug" hint="Leave empty to keep or auto-build it.">
+                  <details className="self-start rounded-lg border border-gold/35 px-3">
+                    <summary className="min-h-11 cursor-pointer py-3 text-sm">Tour web address</summary>
+                    <div className="pb-3"><Field label="URL slug" hint="Leave empty to keep or auto-build it.">
                     <input
                       value={draft.slug}
                       onChange={(event) => set("slug", event.target.value)}
                       placeholder="philae-nubia-high-dam"
                       className={inputClass}
                     />
-                  </Field>
+                  </Field></div>
+                  </details>
                 </div>
 
                 <Field label="Tagline">
@@ -693,7 +698,7 @@ export function TourEditor({
                       className={inputClass}
                     />
                   </Field>
-                  <Field label="Price EGP">
+                  <Field label="Price per Guest (EGP)">
                     <input
                       type="number"
                       min={0}
@@ -704,7 +709,7 @@ export function TourEditor({
                       className={inputClass}
                     />
                   </Field>
-                  <Field label="Price USD">
+                  <Field label="Price per Guest (USD)">
                     <input
                       type="number"
                       min={0}
@@ -730,27 +735,11 @@ export function TourEditor({
               </Section>
 
               <Section
-                title="Images"
-                caption="Upload a photo from your device, pick a house photo, or paste any image URL."
+                title="2. Tour Photos"
+                caption="Choose a cover photo for the tour card and add more photos for guests to browse."
               >
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-                  <div className="h-20 w-24 shrink-0 overflow-hidden rounded-sm border border-gold/40 bg-sand">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={draft.heroImage} alt="" className="h-full w-full object-cover" />
-                  </div>
-                  <div className="w-full min-w-0 flex-1">
-                    <Field label="Hero image URL">
-                      <input
-                        value={draft.heroImage}
-                        onChange={(event) => set("heroImage", event.target.value)}
-                        className={inputClass}
-                      />
-                    </Field>
-                  </div>
-                </div>
-
                 <ImageUpload
-                  label="Upload hero photo"
+                  label="Upload Photo from Phone / Device"
                   onUploaded={(url) => set("heroImage", url)}
                   onBusyChange={setHeroUploading}
                   hasInline={INLINE_TOUR_PHOTO_PREFIX.test(draft.heroImage)}
@@ -758,10 +747,18 @@ export function TourEditor({
                 />
 
                 <p className="text-[9px] font-bold tracking-[0.22em] text-lapis/50 uppercase">
-                  Or pick a house photo
+                  Choose from Saved Photos
                 </p>
 
                 {housePhotoGrid(false)}
+                <details className="rounded-lg border border-gold/40 px-3">
+                  <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">Or paste image link</summary>
+                  <div className="pb-3">
+                    <Field label="Cover photo link">
+                      <input value={draft.heroImage} onChange={(event) => set("heroImage", event.target.value)} className={inputClass} />
+                    </Field>
+                  </div>
+                </details>
 
                 <div className="space-y-2">
                   <p className="text-[9px] font-bold tracking-[0.22em] text-lapis/50 uppercase">
@@ -789,15 +786,7 @@ export function TourEditor({
                           <ImageIcon size={13} className="text-gold" />
                         )}
                       </span>
-                      <input
-                        value={image}
-                        onChange={(event) => {
-                          const gallery = [...draft.gallery];
-                          gallery[index] = event.target.value;
-                          set("gallery", gallery);
-                        }}
-                        className={inputClass}
-                      />
+                      <span className="grow text-sm">Gallery photo {index + 1}</span>
                       <button
                         type="button"
                         aria-label="Remove image"
@@ -817,18 +806,25 @@ export function TourEditor({
                     disabled={busy || draft.gallery.length >= 12}
                   />
 
-                  <button
-                    type="button"
-                    onClick={() => set("gallery", [...draft.gallery, ""])}
-                    disabled={busy || galleryUploading || draft.gallery.length >= 12}
-                    className="flex items-center gap-1 text-[9.5px] font-bold tracking-[0.16em] text-terracotta uppercase hover:text-lapis"
-                  >
-                    <Plus size={11} /> Add gallery image by URL
-                  </button>
+                  <details className="rounded-lg border border-gold/40 px-3">
+                    <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">Or paste gallery image link</summary>
+                    <div className="space-y-2 pb-3">
+                      <Field label="Gallery photo link">
+                        <input value={galleryLink} onChange={(event) => setGalleryLink(event.target.value)} className={inputClass} />
+                      </Field>
+                      <button type="button" disabled={busy || galleryUploading || draft.gallery.length >= 12 || !galleryLink.trim()}
+                        onClick={() => {
+                          setDraft((current) => current.gallery.length >= 12 || current.gallery.includes(galleryLink.trim())
+                            ? current : { ...current, gallery: [...current.gallery, galleryLink.trim()] });
+                          setGalleryLink("");
+                        }}
+                        className="min-h-11 rounded-md border border-gold px-3 text-sm font-semibold disabled:opacity-50">Add photo</button>
+                    </div>
+                  </details>
                 </div>
               </Section>
 
-              <Section title="Day-by-day itinerary">
+              <Section title="3. Day-by-Day Schedule" caption="Describe where guests go and what they do each day.">
                 {draft.itinerary.map((day, index) => (
                   <div
                     key={index}
@@ -880,6 +876,7 @@ export function TourEditor({
                         </button>
                       </div>
                     </div>
+                    <Field label="Day Title">
                     <input
                       value={day.title}
                       onChange={(event) => {
@@ -890,6 +887,8 @@ export function TourEditor({
                       placeholder="Day title"
                       className={`${inputClass} mb-2`}
                     />
+                    </Field>
+                    <Field label="What Happens Today">
                     <textarea
                       value={day.description}
                       onChange={(event) => {
@@ -901,6 +900,7 @@ export function TourEditor({
                       placeholder="What happens this day"
                       className={`${inputClass} resize-none`}
                     />
+                    </Field>
                   </div>
                 ))}
                 <button
@@ -914,6 +914,110 @@ export function TourEditor({
                 </button>
               </Section>
 
+              <Section title="4. Optional Excursions (Add-Ons)" caption="Add activities guests can choose at checkout and set how each is charged.">
+                {draft.addOns.map((addOn, index) => (
+                  <div key={addOn.id ?? index} className="rounded-sm border border-lapis/15 bg-sand/25 p-3">
+                    <div className="mb-2 flex items-center justify-between">
+                      <span className="text-[9px] font-bold tracking-[0.2em] text-lapis/45 uppercase">
+                        Extra {index + 1}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label="Remove extra"
+                        onClick={() =>
+                          set(
+                            "addOns",
+                            draft.addOns.filter((_, i) => i !== index),
+                          )
+                        }
+                        className="rounded-sm p-1 text-lapis/40 hover:text-terracotta"
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
+                    <Field label="Excursion Name">
+                    <input
+                      value={addOn.name}
+                      onChange={(event) => {
+                        const next = [...draft.addOns];
+                        next[index] = { ...next[index], name: event.target.value };
+                        set("addOns", next);
+                      }}
+                      aria-label="Excursion Name"
+                      placeholder="Excursion Name"
+                      className={`${inputClass} mb-2`}
+                    />
+                    </Field>
+                    <input
+                      value={addOn.description}
+                      onChange={(event) => {
+                        const next = [...draft.addOns];
+                        next[index] = { ...next[index], description: event.target.value };
+                        set("addOns", next);
+                      }}
+                      aria-label="Add-on note"
+                      placeholder="Short note"
+                      className={`${inputClass} mb-2`}
+                    />
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <Field label="Extra Cost (EGP)">
+                      <input
+                        type="number"
+                        min={0}
+                        inputMode="numeric"
+                        value={addOn.priceEgp}
+                        placeholder="0"
+                        aria-label="Extra Cost (EGP)"
+                        onChange={(event) => {
+                          const next = [...draft.addOns];
+                          next[index] = { ...next[index], priceEgp: event.target.value };
+                          set("addOns", next);
+                        }}
+                        className={inputClass}
+                      />
+                      </Field>
+                      <Field label="Extra Cost (USD)">
+                      <input
+                        type="number"
+                        min={0}
+                        inputMode="numeric"
+                        value={addOn.priceUsd}
+                        placeholder="0"
+                        aria-label="Extra Cost (USD)"
+                        onChange={(event) => {
+                          const next = [...draft.addOns];
+                          next[index] = { ...next[index], priceUsd: event.target.value };
+                          set("addOns", next);
+                        }}
+                        className={inputClass}
+                      />
+                      </Field>
+                    </div>
+                    <label className="mt-3 block text-sm font-semibold text-lapis">How is this charged?
+                      <select className={inputClass} value={addOn.perPerson ? "guest" : "group"}
+                        onChange={(event) => set("addOns", draft.addOns.map((entry, itemIndex) =>
+                          itemIndex === index ? { ...entry, perPerson: event.target.value === "guest" } : entry))}>
+                        <option value="guest">Charge per guest</option>
+                        <option value="group">One price for the whole group</option>
+                      </select>
+                    </label>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={() =>
+                    set("addOns", [
+                      ...draft.addOns,
+                      { name: "", description: "", priceEgp: "", priceUsd: "", perPerson: true },
+                    ])
+                  }
+                  className="flex items-center gap-1 text-[9.5px] font-bold tracking-[0.16em] text-terracotta uppercase hover:text-lapis"
+                >
+                  <Plus size={12} /> Add extra
+                </button>
+              </Section>
+              <details className="border-t border-gold/45">
+                <summary className="min-h-12 cursor-pointer px-5 py-3 text-sm font-semibold text-lapis">More tour settings</summary>
               {(["highlights", "inclusions"] as const).map((key) => (
                 <Section
                   key={key}
@@ -1026,100 +1130,7 @@ export function TourEditor({
                 </button>
               </Section>
 
-              <Section title="Optional add-ons" caption="Priced per traveller.">
-                {draft.addOns.map((addOn, index) => (
-                  <div key={addOn.id ?? index} className="rounded-sm border border-lapis/15 bg-sand/25 p-3">
-                    <div className="mb-2 flex items-center justify-between">
-                      <span className="text-[9px] font-bold tracking-[0.2em] text-lapis/45 uppercase">
-                        Extra {index + 1}
-                      </span>
-                      <button
-                        type="button"
-                        aria-label="Remove extra"
-                        onClick={() =>
-                          set(
-                            "addOns",
-                            draft.addOns.filter((_, i) => i !== index),
-                          )
-                        }
-                        className="rounded-sm p-1 text-lapis/40 hover:text-terracotta"
-                      >
-                        <Trash2 size={13} />
-                      </button>
-                    </div>
-                    <input
-                      value={addOn.name}
-                      onChange={(event) => {
-                        const next = [...draft.addOns];
-                        next[index] = { ...next[index], name: event.target.value };
-                        set("addOns", next);
-                      }}
-                      aria-label="Add-on title"
-                      placeholder="Excursion title"
-                      className={`${inputClass} mb-2`}
-                    />
-                    <input
-                      value={addOn.description}
-                      onChange={(event) => {
-                        const next = [...draft.addOns];
-                        next[index] = { ...next[index], description: event.target.value };
-                        set("addOns", next);
-                      }}
-                      aria-label="Add-on note"
-                      placeholder="Short note"
-                      className={`${inputClass} mb-2`}
-                    />
-                    <div className="grid gap-2 sm:grid-cols-2">
-                      <input
-                        type="number"
-                        min={0}
-                        inputMode="numeric"
-                        value={addOn.priceEgp}
-                        placeholder="0"
-                        aria-label="Add-on price in EGP"
-                        onChange={(event) => {
-                          const next = [...draft.addOns];
-                          next[index] = { ...next[index], priceEgp: event.target.value };
-                          set("addOns", next);
-                        }}
-                        className={inputClass}
-                      />
-                      <input
-                        type="number"
-                        min={0}
-                        inputMode="numeric"
-                        value={addOn.priceUsd}
-                        placeholder="0"
-                        aria-label="Add-on price in USD"
-                        onChange={(event) => {
-                          const next = [...draft.addOns];
-                          next[index] = { ...next[index], priceUsd: event.target.value };
-                          set("addOns", next);
-                        }}
-                        className={inputClass}
-                      />
-                    </div>
-                    <label className="mt-3 flex items-center gap-2 text-sm text-lapis">
-                      <input type="checkbox" checked={addOn.perPerson}
-                        onChange={(event) => set("addOns", draft.addOns.map((entry, itemIndex) =>
-                          itemIndex === index ? { ...entry, perPerson: event.target.checked } : entry))} />
-                      Charge per guest (unchecked charges per group)
-                    </label>
-                  </div>
-                ))}
-                <button
-                  type="button"
-                  onClick={() =>
-                    set("addOns", [
-                      ...draft.addOns,
-                      { name: "", description: "", priceEgp: "", priceUsd: "", perPerson: true },
-                    ])
-                  }
-                  className="flex items-center gap-1 text-[9.5px] font-bold tracking-[0.16em] text-terracotta uppercase hover:text-lapis"
-                >
-                  <Plus size={12} /> Add extra
-                </button>
-              </Section>
+              </details>
             </div>
 
             <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-gold/40 bg-sand/40 px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:gap-3 sm:px-7">
@@ -1128,9 +1139,9 @@ export function TourEditor({
                 onClick={() => {
                   if (window.confirm("Discard your changes?")) onClose();
                 }}
-                className="flex min-h-11 items-center gap-1.5 px-2 text-xs font-bold text-lapis/70 hover:text-terracotta"
+                className="flex min-h-12 items-center gap-1.5 px-3 text-sm font-bold text-lapis/70 hover:text-terracotta"
               >
-                <X size={12} /> Discard
+                <X size={12} /> Cancel
               </button>
               <button
                 type="button"
@@ -1138,10 +1149,10 @@ export function TourEditor({
                   void save().catch(() => onToast("Could not save the tour."));
                 }}
                 disabled={busy || uploadPending}
-                className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-sm bg-lapis px-4 text-xs font-bold text-cream transition-colors hover:bg-terracotta disabled:opacity-60 sm:flex-none"
+                className="flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-md bg-lapis px-4 text-sm font-bold text-cream transition-colors hover:bg-terracotta disabled:opacity-60 sm:flex-none"
               >
                 {busy ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
-                {editing ? "Save changes" : "Create tour"}
+                Save Tour
               </button>
             </footer>
           </motion.div>

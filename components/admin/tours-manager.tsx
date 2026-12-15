@@ -25,11 +25,13 @@ import {
 export function ToursManager({
   tours,
   housePhotos,
+  onSaved,
   onChanged,
   onToast,
 }: {
   tours: AdminTour[];
   housePhotos: string[];
+  onSaved: (message: string) => void;
   onChanged: (message: string) => void;
   onToast: (message: string) => void;
 }) {
@@ -178,7 +180,7 @@ export function ToursManager({
         onClose={() => setEditorOpen(false)}
         onSaved={(message) => {
           setEditorOpen(false);
-          onChanged(message);
+          onSaved(message);
         }}
         onToast={onToast}
       />

@@ -1,35 +1,27 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
 import {
-  AlertTriangle,
   Compass,
   Database,
-  LayoutDashboard,
   Loader2,
   LogOut,
   RefreshCw,
-  Ship,
   Sparkles,
   Ticket,
 } from "lucide-react";
 import { LogoMark, Wordmark } from "@/components/logo";
 import { BookingsManager } from "@/components/admin/bookings-manager";
 import { ToursManager } from "@/components/admin/tours-manager";
-import { DeparturesManager } from "@/components/admin/departures-manager";
 import { InquiriesManager } from "@/components/admin/inquiries-manager";
 import {
-  amount,
-  departureStatusMeta,
-  shortDate,
   type AdminBooking,
   type AdminInquiry,
   type AdminTour,
 } from "@/components/admin/types";
 
-type Tab = "bookings" | "inquiries" | "tours" | "seats";
+type Tab = "bookings" | "inquiries" | "tours";
 
 export function AdminDashboard({ housePhotos }: { housePhotos: string[] }) {
   const [tours, setTours] = useState<AdminTour[]>([]);
@@ -89,28 +81,8 @@ export function AdminDashboard({ housePhotos }: { housePhotos: string[] }) {
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  const kpis = useMemo(() => {
-    const pending = bookings.filter((booking) => booking.status === "pending").length;
-    const live = bookings.filter((booking) => booking.status !== "cancelled");
-    const revenueEgp = live.reduce((sum, booking) => sum + booking.totalEgp, 0);
-    const revenueUsd = live.reduce((sum, booking) => sum + booking.totalUsd, 0);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const attention = tours
-      .flatMap((tour) =>
-        tour.departures
-          .filter(
-            (departure) =>
-              new Date(departure.date) >= today && departure.status !== "available",
-          )
-          .map((departure) => ({ ...departure, tourTitle: tour.title, tourId: tour.id })),
-      )
-      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-
-    const newInquiries = inquiries.filter((inquiry) => inquiry.status === "new").length;
-
-    return { pending, revenueEgp, revenueUsd, attention, newInquiries };
-  }, [bookings, tours, inquiries]);
+  const pending = bookings.filter((booking) => booking.status === "pending").length;
+  const newRequests = inquiries.filter((inquiry) => inquiry.status === "new").length;
 
   const logout = async () => {
     await fetch("/api/admin/auth", { method: "DELETE" });
@@ -133,12 +105,16 @@ export function AdminDashboard({ housePhotos }: { housePhotos: string[] }) {
     }
   };
 
-  const tabs: { id: Tab; label: string; icon: typeof Ticket; badge?: number }[] = [
-    { id: "bookings", label: "Bookings", icon: Ticket, badge: kpis.pending },
-    { id: "inquiries", label: "Custom inquiries", icon: Sparkles, badge: kpis.newInquiries },
-    { id: "tours", label: "Tours", icon: Compass },
-    { id: "seats", label: "Seat manager", icon: Ship },
-  ];
+  const tabs = [
+    { id: "bookings", label: "Bookings", summary: "Pending Bookings", icon: Ticket, count: pending },
+    { id: "inquiries", label: "Custom Trips", summary: "New Custom Requests", icon: Sparkles, count: newRequests },
+    { id: "tours", label: "Our Tours", summary: "Live Tours", icon: Compass, count: tours.length },
+  ] as const;
+
+  function openSection(section: Tab) {
+    setTab(section);
+    document.getElementById("admin-sections")?.scrollIntoView({ block: "start" });
+  }
 
   return (
     <div className="min-h-screen bg-cream pb-24">
@@ -185,236 +161,46 @@ export function AdminDashboard({ housePhotos }: { housePhotos: string[] }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 pt-22 sm:px-8 sm:pt-28">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <span className="inline-flex items-center gap-2 text-[9.5px] font-bold tracking-[0.32em] text-terracotta uppercase">
-              <LayoutDashboard size={12} /> Aswan operations
-            </span>
-            <h1 className="mt-2 font-display text-[30px] leading-tight font-semibold text-lapis sm:text-[34px]">
-              Good day, Horus.
-            </h1>
-            <p className="mt-1 text-[13px] text-lapis/55">
-              Every reservation, seat and journey in one place.
-            </p>
-          </div>
-          <p className="text-[10.5px] tracking-[0.16em] text-lapis/40 uppercase">
-            {new Intl.DateTimeFormat("en-GB", {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-            }).format(new Date())}
-          </p>
-        </div>
-
-        {error && (
-          <div className="mt-6 flex items-center gap-2 rounded-sm border border-terracotta/40 bg-terracotta/10 px-4 py-3 text-[12.5px] text-terracotta">
-            <AlertTriangle size={15} /> {error}
-          </div>
-        )}
-
-        {loading ? (
-          <div className="mt-16 flex flex-col items-center gap-3 text-lapis/50">
-            <Loader2 size={22} className="animate-spin text-terracotta" />
-            <p className="text-[11px] font-bold tracking-[0.24em] uppercase">Opening the books…</p>
-          </div>
-        ) : (
+      <main className="mx-auto max-w-6xl px-4 pt-22 sm:px-8 sm:pt-28">
+        <h1 className="font-display text-3xl font-semibold text-lapis">Welcome, Horus team</h1>
+        <p className="mt-2 text-sm text-lapis/80">Manage your guests, custom trips, and tours.</p>
+        {error && <p role="alert" className="mt-4 rounded-lg border border-terracotta/50 p-3 text-terracotta">{error}</p>}
+        {loading ? <p role="status" className="mt-6 text-sm">Loading your dashboard…</p> : (
           <>
-            {
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-gold/40 bg-sand/45 px-5 py-4">
-                <div>
-                  <p className="text-[11px] font-bold tracking-[0.2em] text-terracotta uppercase">
-                    Catalog setup
-                  </p>
-                  <p className="mt-1 text-[13px] text-lapis/65">
-                    Archive the old demo tours and load four signature journeys.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => void seedStarterTours()}
-                  disabled={seeding}
-                  className="inline-flex items-center gap-2 rounded-full bg-terracotta px-5 py-2.5 text-[10.5px] font-bold tracking-[0.16em] text-cream uppercase transition-colors hover:bg-lapis disabled:opacity-60"
-                >
-                  {seeding ? (
-                    <Loader2 size={14} className="animate-spin" />
-                  ) : (
-                    <Database size={14} />
-                  )}
-                  Reset & Load 4 Signature Journeys
+            <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-4">
+              {tabs.map(({ id, summary, count, icon: Icon }) => (
+                <button key={id} type="button" onClick={() => openSection(id)}
+                  className="flex min-h-28 min-w-0 flex-col items-start gap-2 rounded-xl border border-gold/45 bg-sand/35 p-2.5 text-left text-lapis hover:bg-sand sm:p-5">
+                  <span className="flex items-center gap-2"><Icon size={16} aria-hidden="true" /><strong className="font-display text-2xl">{count}</strong></span>
+                  <span className="text-[12px] leading-tight font-semibold sm:text-sm">{summary}</span>
                 </button>
-              </div>
-            }
-            {/* KPI strip */}
-            <div className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <article className="relative overflow-hidden rounded-sm border border-gold/40 bg-sand/45 p-5">
-                <p className="text-[9px] font-bold tracking-[0.26em] text-lapis/50 uppercase">
-                  Total bookings
-                </p>
-                <p className="mt-2 font-display text-[34px] leading-none font-semibold text-lapis">
-                  {bookings.length}
-                </p>
-                <p className="mt-2 flex items-center gap-1.5 text-[11px] text-lapis/55">
-                  <span className="h-1.5 w-1.5 rounded-full bg-gold" />
-                  {kpis.pending} pending confirmation
-                </p>
-              </article>
-
-              <article className="relative overflow-hidden rounded-sm border border-gold/40 bg-sand/45 p-5">
-                <p className="text-[9px] font-bold tracking-[0.26em] text-lapis/50 uppercase">
-                  Revenue (open bookings)
-                </p>
-                <p className="mt-2 font-display text-[27px] leading-none font-semibold text-terracotta">
-                  {amount(kpis.revenueEgp)} <span className="text-[13px]">EGP</span>
-                </p>
-                <p className="mt-2 text-[12px] font-semibold text-lapis/60">
-                  ${amount(kpis.revenueUsd)} USD
-                </p>
-              </article>
-
-              <article className="relative overflow-hidden rounded-sm border border-gold/40 bg-sand/45 p-5">
-                <p className="text-[9px] font-bold tracking-[0.26em] text-lapis/50 uppercase">
-                  Active tours
-                </p>
-                <p className="mt-2 font-display text-[34px] leading-none font-semibold text-lapis">
-                  {tours.length}
-                </p>
-                <p className="mt-2 text-[11px] text-lapis/55">
-                  {tours.reduce((sum, tour) => sum + tour.departures.length, 0)} departure dates
-                </p>
-              </article>
-
-              <article
-                className={`relative overflow-hidden rounded-sm border p-5 ${
-                  kpis.attention.length > 0
-                    ? "border-terracotta/45 bg-terracotta/10"
-                    : "border-gold/40 bg-sand/45"
-                }`}
-              >
-                <p className="text-[9px] font-bold tracking-[0.26em] text-lapis/50 uppercase">
-                  Dates needing attention
-                </p>
-                <p className="mt-2 font-display text-[34px] leading-none font-semibold text-lapis">
-                  {kpis.attention.length}
-                </p>
-                <div className="mt-2 space-y-1">
-                  {kpis.attention.slice(0, 2).map((item) => (
-                    <p key={item.id} className="truncate text-[10.5px] text-lapis/60">
-                      {shortDate(item.date)} · {item.tourTitle}
-                      <span className="ml-1 font-bold text-terracotta uppercase">
-                        {departureStatusMeta[item.status]?.label ?? item.status}
-                      </span>
-                    </p>
-                  ))}
-                  {kpis.attention.length === 0 && (
-                    <p className="text-[11px] text-lapis/55">All upcoming dates are healthy.</p>
-                  )}
-                </div>
-              </article>
+              ))}
             </div>
-
-            {/* Tabs */}
-            <nav aria-label="Admin sections" className="no-scrollbar mt-8 flex items-center gap-2 overflow-x-auto p-1">
-              {tabs.map((item) => {
-                const Icon = item.icon;
-                const active = tab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setTab(item.id)}
-                    aria-pressed={active}
-                    className={`flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3 text-xs font-bold transition-colors ${
-                      active
-                        ? "border-lapis bg-lapis text-cream"
-                        : "border-gold/40 bg-sand/30 text-lapis hover:bg-sand"
-                    }`}
-                  >
-                    <Icon size={14} />
-                    {item.label}
-                    {!!item.badge && (
-                      <span className="rounded-full bg-gold px-1.5 py-0.5 text-[9px] text-lapis">
-                        {item.badge}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
+            <nav id="admin-sections" aria-label="Admin sections" className="no-scrollbar mt-7 flex scroll-mt-24 gap-2 overflow-x-auto p-1">
+              {tabs.map(({ id, label }) => (
+                <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}
+                  className={`min-h-12 shrink-0 rounded-full border px-3 text-sm font-semibold sm:px-5 ${tab === id ? "border-lapis bg-lapis text-cream" : "border-gold/55 bg-cream text-lapis hover:bg-sand"}`}>
+                  {label}
+                </button>
+              ))}
             </nav>
-
-            <div className="mt-6">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={tab}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                >
-                  {tab === "bookings" && (
-                    <BookingsManager
-                      bookings={bookings}
-                      onChanged={(message) => {
-                        setToast(message);
-                        void load(true);
-                      }}
-                      onToast={setToast}
-                    />
-                  )}
-                  {tab === "inquiries" && (
-                    <InquiriesManager
-                      inquiries={inquiries}
-                      onChanged={(message) => {
-                        setToast(message);
-                        void load(true);
-                      }}
-                      onToast={setToast}
-                    />
-                  )}
-                  {tab === "tours" && (
-                    <ToursManager
-                      housePhotos={housePhotos}
-                      tours={tours}
-                      onChanged={(message) => {
-                        setToast(message);
-                        void load(true);
-                      }}
-                      onToast={setToast}
-                    />
-                  )}
-                  {tab === "seats" && (
-                    <DeparturesManager
-                      tours={tours}
-                      onChanged={(message) => {
-                        setToast(message);
-                        void load(true);
-                      }}
-                      onToast={setToast}
-                    />
-                  )}
-                </motion.div>
-              </AnimatePresence>
+            <div className="mt-5">
+              {tab === "bookings" && <BookingsManager bookings={bookings} onChanged={(message) => { setToast(message); void load(true); }} onToast={setToast} />}
+              {tab === "inquiries" && <InquiriesManager inquiries={inquiries} onChanged={(message) => { setToast(message); void load(true); }} onToast={setToast} />}
+              {tab === "tours" && <ToursManager tours={tours} housePhotos={housePhotos} onSaved={(message) => { setToast(`Saved! ${message}`); void load(true); }} onChanged={(message) => { setToast(message); void load(true); }} onToast={setToast} />}
             </div>
+            <details className="mt-16 border-t border-gold/35 pt-3 text-sm text-lapis">
+              <summary className="min-h-11 cursor-pointer py-2 font-semibold">Advanced Setup</summary>
+              <p className="mb-3">Load the four starter journeys and archive the old sample tours. Existing bookings and nonzero prices are preserved.</p>
+              <button type="button" disabled={seeding} onClick={() => void seedStarterTours()}
+                className="inline-flex min-h-11 items-center gap-2 rounded-md border border-terracotta/55 px-3 font-semibold text-terracotta disabled:opacity-50">
+                <Database size={15} /> {seeding ? "Loading journeys…" : "Reset & Load 4 Signature Journeys"}
+              </button>
+            </details>
           </>
         )}
       </main>
-
-      <div className="fixed inset-x-0 bottom-0 z-30">
-        <AnimatePresence>
-          {toast && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 12 }}
-              className="mx-auto mb-4 w-fit max-w-[92vw] rounded-full bg-lapis px-5 py-2.5 text-[12px] text-cream shadow-lg"
-              role="status"
-            >
-              {toast}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-
+      {toast && <p role="status" className={`pointer-events-none fixed inset-x-4 top-18 z-[70] mx-auto max-w-lg rounded-lg border p-3 text-sm font-semibold shadow-lg sm:top-22 ${toast.startsWith("Saved!") ? "border-green-700 bg-green-100 text-green-900" : "border-gold bg-cream text-lapis"}`}>{toast}</p>}
     </div>
   );
 }
