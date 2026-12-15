@@ -74,6 +74,7 @@ model Booking {
   totalEgp      Int
   totalUsd      Int
   status        String   @default("pending")
+  archived      Boolean  @default(false)
   notes         String?
   managerNotes  String?  @default("")
   createdAt     DateTime @default(now())

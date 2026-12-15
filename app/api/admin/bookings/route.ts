@@ -30,6 +30,7 @@ export async function GET() {
       id: booking.id,
       reference: booking.reference,
       status: booking.status,
+      archived: booking.archived,
       fullName: booking.fullName,
       email: booking.email,
       phone: booking.phone,

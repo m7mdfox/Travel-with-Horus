@@ -13,6 +13,7 @@ import { LogoMark, Wordmark } from "@/components/logo";
 import { BookingsManager } from "@/components/admin/bookings-manager";
 import { ToursManager } from "@/components/admin/tours-manager";
 import {
+  isActiveBooking,
   type AdminBooking,
   type AdminTour,
 } from "@/components/admin/types";
@@ -71,7 +72,7 @@ export function AdminDashboard({ housePhotos }: { housePhotos: string[] }) {
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  const pending = bookings.filter((booking) => booking.status === "pending").length;
+  const pending = bookings.filter((booking) => booking.status === "pending" && isActiveBooking(booking)).length;
 
   const logout = async () => {
     await fetch("/api/admin/auth", { method: "DELETE" });

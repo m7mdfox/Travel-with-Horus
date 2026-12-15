@@ -43,6 +43,7 @@ export type AdminTour = {
 };
 
 export type AdminBooking = {
+  archived: boolean;
   id: string;
   reference: string;
   status: string;
@@ -59,6 +60,10 @@ export type AdminBooking = {
   tour: { id: string; title: string; slug: string; heroImage: string; category: string };
   departure: { id: string; date: string; seats: number; status: string } | null;
 };
+
+export function isActiveBooking(booking: { status: string; archived?: boolean }) {
+  return !booking.archived && (booking.status === "pending" || booking.status === "confirmed");
+}
 
 export type AdminInquiry = {
   id: string;
